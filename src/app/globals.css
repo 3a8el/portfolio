@@ -3245,3 +3245,43 @@ p.cb-line {
     top: calc(1rem + 0.5em);
   }
 }
+
+/* phones: stack the footer instead of layering it — links + bio, the button,
+   the hands (taking whatever space is left), then "Let's Talk" */
+@media (max-width: 700px) {
+  footer {
+    display: flex;
+    flex-direction: column;
+  }
+
+  footer .footer-content {
+    position: static;
+    order: 1;
+    padding-bottom: 0;
+  }
+
+  footer .footer-cta-wrap {
+    position: static;
+    order: 2;
+    justify-content: flex-start;
+    padding: 1.5rem 2rem 0;
+  }
+
+  footer .footer-cta {
+    width: auto;
+    gap: 1.5rem;
+  }
+
+  footer .footer-images {
+    position: relative;
+    order: 3;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  footer .footer-header {
+    position: static;
+    order: 4;
+  }
+}

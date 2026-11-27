@@ -11,8 +11,20 @@ export default function Footer() {
     const root = rootRef.current;
     let rafId = null;
     const cleanupFns = [];
+    let ctx = null;
+    let cancelled = false;
 
-    const ctx = gsap.context(() => {
+    // Split text into lines only once the web fonts are in: splitting with
+    // the fallback font fixed the line breaks too early, so the real (wider)
+    // font then wrapped some lines a second time ("I build / considered").
+    const fontsReady = Promise.race([
+      document.fonts?.ready ?? Promise.resolve(),
+      new Promise((r) => setTimeout(r, 2000)),
+    ]);
+
+    fontsReady.then(() => {
+    if (cancelled) return;
+    ctx = gsap.context(() => {
       const splitHeadingChars = () => {
         const headings = root.querySelectorAll(".footer-header h1");
         const chars = [];
@@ -350,11 +362,15 @@ export default function Footer() {
         onLeaveBack: animateOut,
       });
     }, rootRef);
+    // the footer's scroll triggers are created late: re-measure everything
+    ScrollTrigger.refresh();
+    });
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(rafId);
       cleanupFns.forEach((fn) => fn());
-      ctx.revert();
+      ctx?.revert();
     };
   }, []);
 
