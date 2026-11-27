@@ -20,7 +20,10 @@ const SPREAD = 0.3; // raggedness of the clearing edge
 const CELL_LIFE = 0.18; // portion of progress each cell spends changing
 const SNAP_PART = 0.55; // of a cell's life: time as an orange code cell
 
-export default function PixelReveal() {
+// `cover`: the colour of the section ABOVE (what the top of this section
+// starts disguised as). Ink by default (dark → light); pass the cream
+// (#f0f0e6) for a light → dark hand-off.
+export default function PixelReveal({ cover = INK }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -81,7 +84,7 @@ export default function PixelReveal() {
         const y = cell.r * cellSize;
 
         if (local <= 0) {
-          ctx.fillStyle = INK;
+          ctx.fillStyle = cover;
           ctx.fillRect(x, y, cellSize + 0.5, cellSize + 0.5);
           continue;
         }
@@ -126,7 +129,7 @@ export default function PixelReveal() {
     });
 
     return () => st.kill();
-  }, []);
+  }, [cover]);
 
   return <canvas ref={canvasRef} className="px-reveal" aria-hidden="true" />;
 }

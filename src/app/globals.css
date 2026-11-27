@@ -2003,3 +2003,394 @@ a.sw-link {
     padding: 0 1rem;
   }
 }
+
+/* ===================== ABOUT (new) ===================== */
+
+/* --- 1. Portrait resolves --- */
+.ap {
+  position: relative;
+  background: var(--base-100);
+  color: var(--base-300);
+}
+
+.ap-stage {
+  height: 100svh;
+  min-height: 560px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 3rem;
+  padding: 6rem 2rem 0;
+}
+
+.ap-copy {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ap-label {
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.ap-label .dc-word:first-of-type { margin-left: 0.35em; }
+.ap-label .dc-word:last-of-type { margin-right: 0.35em; }
+.ap-label .dc-glyph { inset: 0; font-size: 1em; background: none; color: var(--code-orange); }
+.ap-label .dc-char { transform: none; }
+
+.ap-title {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(3rem, min(7.5vw, 13svh), 8.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  max-width: 11ch;
+}
+
+.ap-lead {
+  max-width: 28rem;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
+  line-height: 1.4;
+}
+
+.ap-scroll {
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--code-orange);
+}
+
+.ap-figure-wrap {
+  position: relative;
+  height: calc(100svh - 6rem);
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.ap-figure {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 0; /* set from the photo's aspect ratio in JS */
+}
+
+.ap-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ap-caption {
+  position: absolute;
+  left: 0;
+  bottom: 1.25rem;
+  transform: translateX(calc(-100% - 1rem));
+  white-space: nowrap;
+  font-family: "DM Mono", monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* --- 2. Story --- */
+.ab-story {
+  position: relative;
+  background: var(--base-100);
+  color: var(--base-300);
+  padding: 7rem 2rem 8rem;
+}
+
+.ab-story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 4rem;
+  margin-top: 3rem;
+}
+
+.ab-story-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 44rem;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1rem, 1.2vw, 1.2rem);
+  line-height: 1.5;
+}
+
+.ab-story-text .ab-story-lead {
+  font-size: clamp(1.5rem, 2.4vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.75rem;
+}
+
+.ab-facts {
+  display: flex;
+  flex-direction: column;
+}
+
+.ab-fact {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  font-family: "DM Mono", monospace;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.ab-fact dt { opacity: 0.55; }
+
+.ab-fact-rule,
+.ab-principle-rule,
+.ab-tool-rule,
+.ab-log-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+/* plain orange glyphs for small mono decodes (no filled cell) */
+.ab-fact .dc-glyph,
+.ab-tool .dc-glyph,
+.ab-log-version .dc-glyph {
+  inset: 0;
+  font-size: 1em;
+  background: none;
+  color: var(--code-orange);
+}
+
+.ab-fact .dc-char,
+.ab-tool .dc-char,
+.ab-log-version .dc-char {
+  transform: none;
+}
+
+/* --- 3. Principles + 4. Toolkit (dark) --- */
+.ab-dark {
+  position: relative;
+  background: var(--base-300);
+  color: var(--base-100);
+  padding: 8rem 2rem 8rem;
+}
+
+.ab-principles {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 3rem;
+  margin-top: 1rem;
+}
+
+.ab-principle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  grid-template-areas:
+    "num title"
+    ". text";
+  row-gap: 0.9rem;
+  padding: 2.75rem 0 3rem;
+}
+
+.ab-principle-num {
+  grid-area: num;
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  color: var(--code-orange);
+  padding-top: 0.6em;
+}
+
+.ab-principle h3 {
+  grid-area: title;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.8rem, 3vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.ab-principle p {
+  grid-area: text;
+  max-width: 30rem;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  line-height: 1.45;
+  opacity: 0.75;
+}
+
+.ab-toolkit {
+  margin-top: 7rem;
+}
+
+.ab-toolkit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+  margin-top: 1rem;
+}
+
+.ab-tool-group {
+  position: relative;
+  padding-top: 1.5rem;
+}
+
+.ab-tool-group h4 {
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--code-orange);
+  margin-bottom: 1.25rem;
+}
+
+.ab-tool-group ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ab-tool {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1.15rem, 1.6vw, 1.6rem);
+  letter-spacing: -0.02em;
+}
+
+/* --- 5. Changelog + CTA (cream) --- */
+.ab-changelog {
+  position: relative;
+  background: var(--base-100);
+  color: var(--base-300);
+  padding: 8rem 2rem 7rem;
+}
+
+.ab-log {
+  list-style: none;
+}
+
+.ab-log-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 2rem;
+  padding: 2.5rem 0;
+}
+
+.ab-log-version {
+  font-family: "DM Mono", monospace;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--code-orange);
+  padding-top: 0.5em;
+}
+
+.ab-log-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "title text"
+    "role text";
+  column-gap: 2rem;
+  row-gap: 0.4rem;
+}
+
+.ab-log-body h3 {
+  grid-area: title;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.6rem, 2.6vw, 2.8rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.ab-log-role {
+  grid-area: role;
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.ab-log-text {
+  grid-area: text;
+  max-width: 30rem;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1rem, 1.1vw, 1.1rem);
+  line-height: 1.45;
+}
+
+@media (hover: hover) {
+  .ab-log-entry:hover .sv-caret {
+    animation: hc-blink 1.1s steps(1) infinite;
+    opacity: 1;
+  }
+}
+
+.ab-cta {
+  margin-top: 6rem;
+}
+
+/* --- mobile --- */
+@media (max-width: 900px) {
+  .ap-stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 1rem;
+    padding: 5rem 1rem 0;
+  }
+
+  .ap-copy { gap: 0.75rem; }
+  .ap-scroll { display: none; }
+
+  .ap-figure-wrap {
+    height: auto;
+    min-height: 0;
+    align-items: center;
+  }
+
+  .ap-caption {
+    position: static;
+    transform: none;
+    padding: 0.5rem 0 1rem;
+  }
+
+  .ab-story,
+  .ab-dark,
+  .ab-changelog {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .ab-story-grid,
+  .ab-principles {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .ab-toolkit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ab-log-entry {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .ab-log-body {
+    grid-template-columns: 1fr;
+    grid-template-areas: "title" "role" "text";
+  }
+}
