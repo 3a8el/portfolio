@@ -25,7 +25,7 @@ const SPREAD = 0.22; // raggedness of the wave front
 const LIFE = 0.34; // portion of the wave each cell spends changing
 const SNAP = 0.5; // of a cell's life: time as an orange code cell
 
-const LABELS = { "/": "Home", "/about": "About", "/gallery": "Gallery" };
+const LABELS = { "/": "Home", "/about": "About", "/gallery": "Gallery", "/contact": "Contact" };
 const labelFor = (path = "/") => {
   const clean = path.split(/[?#]/)[0].replace(/\/$/, "") || "/";
   if (LABELS[clean]) return LABELS[clean];

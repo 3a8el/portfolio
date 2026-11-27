@@ -2760,12 +2760,6 @@ a.sw-link {
   visibility: hidden;
 }
 
-.menu-cell-warm {
-  position: absolute;
-  inset: 0;
-  background: var(--code-orange);
-  opacity: 0;
-}
 
 /* one typeface for every item, like the site headlines */
 .menu-item,
@@ -2960,4 +2954,294 @@ section:has(> .px-reveal),
 /* menu stays on screen (non-interactive) while the page transition covers it */
 .menu.is-closing-behind {
   pointer-events: none;
+}
+
+/* ===================== CONTACT (brief) ===================== */
+
+.cb {
+  position: relative;
+  min-height: 100svh;
+  background: var(--base-100);
+  color: var(--base-300);
+  padding: 7rem 2rem 6rem;
+}
+
+.cb-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.cb-label {
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.cb-label .dc-word:first-of-type { margin-left: 0.35em; }
+.cb-label .dc-word:last-of-type { margin-right: 0.35em; }
+.cb-label .dc-glyph { inset: 0; font-size: 1em; background: none; color: var(--code-orange); }
+.cb-label .dc-char { transform: none; }
+
+.cb-title {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(3.25rem, min(9vw, 15svh), 10rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.cb-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 4rem;
+  padding-top: 3rem;
+}
+
+/* --- the brief --- */
+.cb-file {
+  font-family: "DM Mono", monospace;
+  font-size: 0.85rem;
+  color: var(--code-orange);
+  margin-bottom: 0.5rem;
+}
+
+.cb-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.cb-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+p.cb-line {
+  display: block;
+  border-bottom: 0;
+  padding: 0 0 0.5rem;
+}
+
+/* the active line gets the orange marker */
+.cb-line::before {
+  content: "";
+  position: absolute;
+  left: -1.1rem;
+  top: 50%;
+  width: 0.35rem;
+  height: 1.1em;
+  background: var(--code-orange);
+  transform: translateY(-50%) scaleY(0);
+  transition: transform 0.25s steps(3);
+}
+
+.cb-line:focus-within::before {
+  transform: translateY(-50%) scaleY(1);
+}
+
+.cb-line--message {
+  align-items: start;
+}
+
+.cb-key {
+  font-family: "DM Mono", monospace;
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+
+.cb-line:focus-within .cb-key {
+  opacity: 1;
+  color: var(--code-orange);
+}
+
+.cb-form input,
+.cb-form textarea {
+  width: 100%;
+  padding: 0.35rem 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: inherit;
+  caret-color: var(--code-orange);
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1.15rem, 1.6vw, 1.6rem);
+  letter-spacing: -0.02em;
+  resize: vertical;
+}
+
+.cb-form input::placeholder,
+.cb-form textarea::placeholder {
+  color: color-mix(in srgb, currentColor 32%, transparent);
+}
+
+.cb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cb-chip {
+  padding: 0.55rem 0.85rem;
+  background: none;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  color: inherit;
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  cursor: pointer;
+  /* snap, no fades */
+  transition: background-color 0.18s steps(2), border-color 0.18s steps(2), color 0.18s steps(2);
+}
+
+.cb-chip:hover {
+  border-color: var(--base-300);
+}
+
+.cb-chip.is-on {
+  background: var(--code-orange);
+  border-color: var(--code-orange);
+  color: var(--base-300);
+}
+
+.cb-chip:focus-visible {
+  outline: 2px solid var(--code-orange);
+  outline-offset: 2px;
+}
+
+.cb-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding-top: 2rem;
+}
+
+.cb-actions .hc-btn {
+  cursor: pointer;
+}
+
+.cb-actions .hc-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.cb-error {
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--code-orange);
+}
+
+/* --- sent --- */
+.cb-sent {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+
+.cb-sent-title {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.cb-sent-text {
+  max-width: 30rem;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+/* --- aside --- */
+.cb-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  font-family: "DM Mono", monospace;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.cb-aside-key {
+  opacity: 0.6;
+  margin-bottom: 0.5rem;
+}
+
+.cb-email {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1.25rem, 1.9vw, 1.9rem);
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+
+.cb-aside a:hover {
+  color: var(--code-orange);
+}
+
+.cb-socials {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.cb-socials a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cb-time {
+  opacity: 0.6;
+}
+
+@media (max-width: 900px) {
+  .cb {
+    padding: 6rem 1rem 4rem;
+  }
+
+  .cb-body {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .cb-line {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .cb-line::before {
+    left: -0.75rem;
+  }
+
+  .cb-actions .hc-btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* the message line is tall: keep its marker level with the "message:" key */
+.cb-line--message::before {
+  top: calc(1rem + 0.85em);
+}
+
+@media (max-width: 900px) {
+  .cb-line--message::before {
+    top: calc(1rem + 0.5em);
+  }
 }

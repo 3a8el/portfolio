@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+
+import Link from "next/link";import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { DecodeText, runDecode, prefersReducedMotion } from "@/lib/decode";
 import SectionHead from "@/components/SectionHead";
@@ -134,9 +135,9 @@ export default function Services() {
 
       <div className="sv-cta">
         <p className="sv-cta-text">Have a project in mind?</p>
-        <a className="hc-btn hc-btn-primary" href="#contact">
+        <Link className="hc-btn hc-btn-primary" href="/contact">
           Start a project <span aria-hidden="true">→</span>
-        </a>
+        </Link>
       </div>
     </section>
   );

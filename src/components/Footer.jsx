@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+
+import Link from "next/link";import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 
 export default function Footer() {
@@ -365,9 +366,9 @@ export default function Footer() {
 
       <footer>
         <div className="footer-cta-wrap">
-          <a className="hc-btn hc-btn-primary footer-cta" href="mailto:hello@example.com">
+          <Link className="hc-btn hc-btn-primary footer-cta" href="/contact">
             Start a project <span aria-hidden="true">→</span>
-          </a>
+          </Link>
         </div>
 
         <div className="footer-images">
@@ -385,7 +386,7 @@ export default function Footer() {
             <a href="/#work">Work</a>
             <a href="/about">About</a>
             <a href="/gallery">Gallery</a>
-            <a href="mailto:hello@example.com">Contact</a>
+            <Link href="/contact">Contact</Link>
           </nav>
 
           <div className="footer-text">

@@ -16,7 +16,7 @@ import { GLYPHS } from "@/lib/decode";
  *  - an orange caret rides at the end of each word as it "types" out
  *  - letters flash through the signature glyphs as they land
  *  - hover: caret blinks, number turns orange, others dim, and the mosaic
- *    cells behind the word warm towards orange
+ *    cells behind the word come into focus (blur drops in hard steps)
  *  - a contact column: email, socials, availability, local time in Cairo
  */
 
@@ -25,7 +25,7 @@ const MENU_ITEMS = [
   { index: "02", label: "Work", href: "/#work" },
   { index: "03", label: "Gallery", href: "/gallery" },
   { index: "04", label: "About", href: "/about" },
-  { index: "05", label: "Contact", href: "#contact" },
+  { index: "05", label: "Contact", href: "/contact" },
 ];
 
 // ✏️ Placeholder contact details
@@ -111,14 +111,11 @@ export default function NavMenu() {
           el.style.width = `${100 / COLS}%`;
           el.style.height = `${100 / ROWS}%`;
           el.style.background = color;
-          const warm = document.createElement("div");
-          warm.className = "menu-cell-warm";
-          el.appendChild(warm);
           mosaic.appendChild(el);
 
           // distance from the MENU button (top-right corner) sets arrival order
           const d = Math.hypot((COLS - 1 - c) / COLS, r / ROWS) / Math.SQRT2;
-          cells.push({ el, warm, c, r, blur, delay: d * 0.45 + rand() * 0.06 });
+          cells.push({ el, c, r, blur, delay: d * 0.45 + rand() * 0.06 });
         }
       }
       cleanups.push(() => cells.forEach(({ el }) => el.remove()));
@@ -215,27 +212,43 @@ export default function NavMenu() {
         0.9,
       );
 
-      // ---------- hover warmth + parallax ----------
-      const warmFor = (item, on) => {
+      // ---------- hover focus + parallax ----------
+      // the cells behind the hovered word come into focus: their blur drops
+      // in hard steps (snap) to sharp, and steps back out on leave
+      let hoverTweens = [];
+      const killHover = () => {
+        hoverTweens.forEach((t) => t.kill()); // only ours — never the open/close timeline's
+        hoverTweens = [];
+      };
+      const focusFor = (item, on) => {
         const ir = item.getBoundingClientRect();
         const W = window.innerWidth, H = window.innerHeight;
-        cells.forEach(({ warm, c, r }) => {
+        cells.forEach(({ el, c, r, blur }) => {
           const x0 = (c / COLS) * W, x1 = ((c + 1) / COLS) * W;
           const y0 = (r / ROWS) * H, y1 = ((r + 1) / ROWS) * H;
-          const ox = Math.max(0, Math.min(x1, ir.right + 80) - Math.max(x0, ir.left - 80));
-          const oy = Math.max(0, Math.min(y1, ir.bottom + 40) - Math.max(y0, ir.top - 40));
-          const amount = ox && oy ? Math.min(1, (ox * oy) / ((x1 - x0) * (y1 - y0))) : 0;
-          gsap.to(warm, {
-            opacity: on ? amount * 0.55 : 0,
-            duration: on ? 0.6 : 0.9,
-            ease: "power3.out",
-            overwrite: true,
-          });
+          const ox = Math.max(0, Math.min(x1, ir.right + 60) - Math.max(x0, ir.left - 60));
+          const oy = Math.max(0, Math.min(y1, ir.bottom + 20) - Math.max(y0, ir.top - 20));
+          if (!ox || !oy) return;
+          hoverTweens.push(
+            gsap.to(el, {
+              filter: `blur(${on ? 0 : blur}px)`,
+              duration: on ? 0.3 : 0.36,
+              ease: "steps(3)",
+            }),
+          );
         });
       };
       menuItems.forEach((item) => {
-        const enter = () => menu.classList.contains("is-menu-open") && warmFor(item, true);
-        const leave = () => warmFor(item, false);
+        const enter = () => {
+          if (!menu.classList.contains("is-menu-open")) return;
+          killHover();
+          focusFor(item, true);
+        };
+        const leave = () => {
+          if (!menu.classList.contains("is-menu-open")) return;
+          killHover();
+          focusFor(item, false);
+        };
         item.addEventListener("mouseenter", enter);
         item.addEventListener("mouseleave", leave);
         cleanups.push(() => {
@@ -262,6 +275,7 @@ export default function NavMenu() {
           if (tl.progress() === 0) tl.invalidate(); // re-measure word widths
           tl.play();
         } else {
+          killHover();
           tl.reverse();
         }
         flickerTextTo(navTogglerRef.current, nextOpen ? "Close" : "Menu");
@@ -271,6 +285,7 @@ export default function NavMenu() {
         if (!menu.classList.contains("is-menu-open")) return;
         menu.classList.remove("is-menu-open", "is-typed");
         flickerTextTo(navTogglerRef.current, "Menu");
+        killHover();
 
         // A link to ANOTHER page: the page transition covers the screen in
         // ~0.75s, so close instantly behind it (the slow 2.5s rewind would

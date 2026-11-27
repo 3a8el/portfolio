@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+
+import Link from "next/link";import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import HeroPortrait from "@/components/HeroPortrait";
 import HeroWipe from "@/components/HeroWipe";
@@ -157,9 +158,9 @@ export default function HeroCode() {
           <a className="hc-btn hc-btn-primary" href="#work">
             View selected work <span aria-hidden="true">↓</span>
           </a>
-          <a className="hc-btn hc-btn-ghost" href="#contact">
+          <Link className="hc-btn hc-btn-ghost" href="/contact">
             Start a project <span aria-hidden="true">→</span>
-          </a>
+          </Link>
         </div>
       </div>
     </section>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+
+import Link from "next/link";import { useRef } from "react";
 import { DecodeText } from "@/lib/decode";
 import { useReveal } from "@/lib/useReveal";
 import SectionHead from "@/components/SectionHead";
@@ -192,9 +193,9 @@ export function AboutChangelog() {
 
       <div className="sv-cta ab-cta" data-reveal>
         <p className="sv-cta-text">Want to work together?</p>
-        <a className="hc-btn hc-btn-primary" href="#contact">
+        <Link className="hc-btn hc-btn-primary" href="/contact">
           Start a project <span aria-hidden="true">→</span>
-        </a>
+        </Link>
       </div>
     </section>
   );
