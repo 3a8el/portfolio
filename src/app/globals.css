@@ -1,0 +1,2005 @@
+/* Web fonts are loaded via <link> tags in src/app/layout.js
+   (CSS @import of remote fonts was being dropped by the bundler). */
+
+:root {
+  --base-100: #f0f0e6;
+  --base-200: #991f1f;
+  --base-300: #0f0f0f;
+  --text-color: #e0e0ca;
+  --about-100: #dcdbd5;
+  --about-200: #e12c1a;
+  --about-300: #1a0401;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Instrument Sans", sans-serif;
+  background-color: var(--base-100);
+}
+
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Any page's root content sits above the persistently-fixed footer (z-index: 0) */
+main.page {
+  position: relative;
+  z-index: 1;
+}
+
+/* ===================== NAV / MENU ===================== */
+
+body > nav {
+  position: fixed;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  color: var(--text-color);
+  z-index: 100;
+}
+
+.nav-logo a {
+  text-decoration: none;
+  font-family: "DM Serif Display";
+  font-size: 1.25rem;
+  font-weight: 600;
+  padding: 1rem;
+  color: inherit;
+}
+
+.nav-toggler {
+  text-transform: uppercase;
+  font-family: "JetBrains Mono";
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 1rem;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 8rem 2rem;
+  color: var(--text-color);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.menu.is-menu-open {
+  pointer-events: auto;
+}
+
+.menu-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 15, 15, 0.82);
+  z-index: -1;
+  opacity: 0;
+}
+
+.menu-item {
+  text-decoration: none;
+  font-family: "DM Serif Display";
+  font-size: 5.5vw;
+  letter-spacing: -1%;
+  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  color: inherit;
+  cursor: pointer;
+}
+
+.menu-item.sans {
+  font-family: "DM Sans";
+  font-weight: 600;
+}
+
+.item-index {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  margin-right: 0.25rem;
+  font-family: "JetBrains Mono";
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.item-divider {
+  width: 2px;
+  height: 100%;
+  margin: 0 1.25rem;
+  background: var(--text-color);
+  transform: rotate(20deg) scaleY(0);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.item-body {
+  width: 0;
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+@media (max-width: 1000px) {
+  .menu-item {
+    font-size: 2.5rem;
+  }
+
+  .item-divider {
+    margin: 0 1rem;
+  }
+}
+
+/* ===================== PAGE TRANSITION ===================== */
+
+.transition-grid {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  z-index: 200;
+  overflow: hidden;
+}
+
+.transition-block {
+  flex: 1;
+  width: 100%;
+  background-color: var(--base-100);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.transition-text {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100svh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  z-index: 201;
+}
+
+.transition-text h1 {
+  font-family: "DM Serif Display";
+  font-size: clamp(1.5rem, 3vw, 4.5rem);
+  font-weight: 500;
+  letter-spacing: -3%;
+  line-height: 1;
+  color: var(--base-300);
+}
+
+.transition-text .word {
+  transform: translateY(100%);
+  will-change: transform;
+}
+
+/* ===================== HOME: HERO ===================== */
+
+.section-hero h1,
+.section-hero h3,
+.section-hero p {
+  text-transform: uppercase;
+  font-weight: 500;
+  line-height: 1;
+  font-family: "DM Sans", sans-serif;
+}
+
+.section-hero h1 {
+  font-size: clamp(3rem, 4vw, 5rem);
+}
+
+.section-hero h3 {
+  font-size: clamp(2rem, 3vw, 4rem);
+}
+
+.section-hero p {
+  font-size: 1.1rem;
+}
+
+.section-hero .hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.section-hero .hero-bg,
+.section-hero .hero-content,
+.section-hero .hero-revealer,
+.section-hero .hero-images {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.section-hero .hero-img,
+.section-hero .hero-outro-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%) scale(0);
+  will-change: transform;
+}
+
+.section-hero .hero-content,
+.section-hero .hero-outro-content {
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: var(--base-100);
+}
+
+.section-hero .hero-content h1,
+.section-hero .hero-outro-content h1 {
+  width: 65%;
+}
+
+.section-hero .hero-outro-content {
+  background-color: var(--base-200);
+}
+
+.section-hero .hero-bg {
+  transform: scale(1.5);
+}
+
+.section-hero .hero-revealer {
+  background-color: var(--base-200);
+  clip-path: polygon(49.5% 50%, 50.5% 50%, 50.5% 50%, 49.5% 50%);
+}
+
+.section-hero .hero-img {
+  clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%);
+  will-change: clip-path;
+}
+
+.section-hero.about {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  padding: 2rem;
+  background-color: var(--base-100);
+  color: var(--base-300);
+  margin-top: 500svh;
+}
+
+.about-content {
+  width: 40%;
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+}
+
+@media (max-width: 1000px) {
+  .section-hero .hero-content h1,
+  .section-hero .hero-outro-content h1,
+  .about-content {
+    width: 100%;
+  }
+}
+
+/* ===================== HOME: WORK TEASER ===================== */
+
+.section-portfolio section {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.section-portfolio p {
+  text-transform: uppercase;
+  font-family: "DM Mono", monospace;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.intro,
+.outro {
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #141414;
+  color: #fff;
+}
+
+.outro a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.spotlight-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  will-change: clip-path;
+}
+
+.dissolve-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.dissolve-cell {
+  position: absolute;
+  background: var(--dissolve-color, #ff6426);
+  visibility: hidden;
+  font-family: "DM Mono", monospace;
+  font-weight: 500;
+  line-height: 1;
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ===================== GALLERY ===================== */
+
+.gallery {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #000;
+}
+
+.gallery .item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  height: 160px;
+  margin-left: -120px;
+  margin-top: -80px;
+}
+
+.gallery .img {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0.25rem;
+}
+
+.gallery-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 3rem;
+  z-index: 100;
+}
+
+/* ===================== ABOUT PAGE ===================== */
+
+.about-page h1,
+.about-page h3 {
+  text-transform: uppercase;
+  font-family: "PP Neue Montreal", sans-serif;
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -3%;
+}
+
+.about-page h1 {
+  font-size: clamp(2rem, 8vw, 14rem);
+}
+
+.about-page h3 {
+  font-size: clamp(2rem, 5vw, 8rem);
+}
+
+.about-page p {
+  text-transform: uppercase;
+  font-family: "PP Neue Montreal", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.about-page section {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.about-page .about {
+  background-color: var(--about-300);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.about-page .about h3 {
+  text-align: center;
+  color: var(--about-100);
+  width: 60%;
+}
+
+.about-page .hero-fg-content,
+.about-page .hero-bg-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+}
+
+.about-page .hero-fg-content {
+  background-color: var(--about-300);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  will-change: clip-path, transform;
+  z-index: 2;
+}
+
+.about-page .hero-fg-img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.about-page .hero-fg-header {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 95%;
+  padding: 2rem;
+  color: var(--about-100);
+  text-align: center;
+}
+
+.about-page .hero-fg-overlay-dark,
+.about-page .hero-fg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.about-page .hero-fg-overlay-dark {
+  background-color: var(--about-300);
+}
+
+.about-page .hero-fg-overlay {
+  background-color: var(--about-200);
+}
+
+.about-page .hero-bg-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  background-color: var(--about-100);
+  z-index: 0;
+}
+
+.about-page .hero-bg-content-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 2rem;
+}
+
+.about-page .hero-bg-content-col:nth-child(2) {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.about-page .hero-bg-content-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 50%;
+  will-change: transform;
+}
+
+.about-page .hero-bg-content-copy h3 {
+  color: var(--about-200);
+}
+
+.about-page .hero-bg-content-copy p {
+  color: var(--about-300);
+}
+
+.about-page .hero-outro-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  z-index: 1;
+}
+
+.about-page .hero-outro-img {
+  flex: 1;
+  height: 100%;
+  will-change: clip-path;
+}
+
+.about-page .hero-outro-img:nth-child(1) {
+  clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%);
+}
+
+.about-page .hero-outro-img:nth-child(2) {
+  clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%);
+}
+
+.about-page .hero-outro-header {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--about-100);
+  text-align: center;
+  width: 60%;
+}
+
+.about-page .hero-outro-header .line {
+  position: relative;
+  will-change: transform;
+}
+
+@media (max-width: 1000px) {
+  .about-page .hero-bg-content-copy {
+    width: 100%;
+  }
+
+  .about-page .hero-bg-content-col:nth-child(1) .hero-bg-content-copy {
+    margin-top: -50svh;
+  }
+
+  .about-page .hero-bg-content-col:nth-child(2) .hero-bg-content-copy {
+    margin-top: 50svh;
+  }
+
+  .about-page .about h3,
+  .about-page .hero-outro-header {
+    width: 100%;
+    padding: 2rem;
+  }
+}
+
+/* ===================== FOOTER ===================== */
+
+.footer-revealer {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+}
+
+footer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100svh;
+  background-color: #0f0f0f;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.footer-images {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-hand-img {
+  position: relative;
+  width: 40%;
+  min-width: 200px;
+  will-change: transform;
+}
+
+.footer-hand-img img {
+  display: block;
+  width: 100%;
+  opacity: 0;
+}
+
+.footer-hand-img canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.footer-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 2rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  color: #fff;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.footer-links a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.1rem;
+}
+
+.footer-text {
+  max-width: 28rem;
+}
+
+.footer-text p {
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.footer-header {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  color: #fff;
+}
+
+.footer-header h1 {
+  font-size: clamp(5rem, 15vw, 15rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -2%;
+  overflow: hidden;
+}
+
+@media (max-width: 1000px) {
+  .footer-content {
+    flex-direction: column;
+  }
+
+  .footer-text {
+    max-width: 100%;
+  }
+
+  .footer-header h1 {
+    font-size: 3rem;
+  }
+}
+
+/* ===================== HOME: HERO (code → design) ===================== */
+
+:root {
+  --code-orange: #ff6426;
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Header stays readable on light and dark sections
+   (top bar only — blending the full-screen menu would break its blur) */
+body > nav:not(.menu) {
+  mix-blend-mode: difference;
+}
+
+.hero-code {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  padding: 7rem 2rem 2rem;
+  background: var(--base-100);
+  color: var(--base-300);
+  overflow: hidden;
+}
+
+/* The pinned legacy hero needed a 500svh offset; the new hero doesn't */
+.hero-code + .section-hero.about {
+  margin-top: 0;
+}
+
+.hc-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.hc-bracket {
+  color: var(--code-orange);
+}
+
+.hc-label .dc-word:first-of-type {
+  margin-left: 0.35em;
+}
+
+.hc-label .dc-word:last-of-type {
+  margin-right: 0.35em;
+}
+
+.hc-title {
+  position: relative;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(3.75rem, 13vw, 13rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.hc-line {
+  display: block;
+}
+
+.dc-word {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* A letter: the real glyph is always laid out (no layout shift);
+   the pixel cell sits on top of it until it resolves. */
+.dc-char {
+  position: relative;
+  display: inline-block;
+  color: transparent;
+  transform: translateY(0.06em);
+  transition:
+    color 0.9s var(--ease-settle),
+    transform 0.9s var(--ease-settle);
+}
+
+.dc-glyph {
+  position: absolute;
+  inset: 0.14em 0.02em 0.1em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "DM Mono", monospace;
+  font-size: 0.42em;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--base-300);
+  background: var(--code-orange);
+  visibility: hidden;
+}
+
+.dc-char.is-scrambling .dc-glyph {
+  visibility: visible;
+}
+
+.dc-char.is-resolved {
+  color: inherit;
+  transform: translateY(0);
+}
+
+.dc-char.is-resolved .dc-glyph {
+  visibility: hidden;
+}
+
+/* Small mono labels: no pixel cell, just cycling characters */
+.hc-labels .dc-glyph {
+  inset: 0;
+  font-size: 1em;
+  background: none;
+  color: var(--code-orange);
+}
+
+.hc-labels .dc-char {
+  transform: none;
+}
+
+.hc-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.06em;
+  margin-left: 0.04em;
+  background: var(--code-orange);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hc-caret.is-blinking {
+  animation: hc-blink 1.1s steps(1) infinite;
+}
+
+@keyframes hc-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.hc-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.hc-intro {
+  max-width: 34rem;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1.05rem, 1.4vw, 1.35rem);
+  line-height: 1.35;
+}
+
+.hc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.4rem;
+  font-family: "DM Mono", monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid var(--base-300);
+  transition:
+    background-color 0.6s var(--ease-settle),
+    color 0.6s var(--ease-settle),
+    border-color 0.6s var(--ease-settle);
+}
+
+.hc-btn-primary {
+  background: var(--base-300);
+  color: var(--base-100);
+}
+
+.hc-btn-ghost {
+  color: var(--base-300);
+}
+
+.hc-btn:hover,
+.hc-btn:focus-visible {
+  background: var(--code-orange);
+  border-color: var(--code-orange);
+  color: var(--base-300);
+}
+
+@media (max-width: 700px) {
+  .hero-code {
+    padding: 6rem 1rem 1.5rem;
+  }
+
+  .hc-actions,
+  .hc-btn {
+    width: 100%;
+  }
+
+  .hc-btn {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-char {
+    transition: none;
+  }
+}
+
+/* Hidden until the hero script reveals them (prevents a flash before hydration) */
+.hc-reveal {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Hidden until their scripts have set up the initial animation state */
+.menu:not(.is-ready) .menu-item,
+.transition-text:not(.is-ready) {
+  visibility: hidden;
+}
+
+/* Keep the signature glyphs exactly as written (labels are uppercase) */
+.dc-glyph {
+  text-transform: none;
+}
+
+/* ===================== HOME: HERO PORTRAIT (ASCII) ===================== */
+
+.hc-portrait {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: min(92svh, 1000px);
+  width: 0; /* set from the grid aspect ratio in JS */
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hc-portrait canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Hero content sits above the portrait */
+.hero-code > :not(.hc-portrait) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 700px) {
+  .hc-portrait {
+    top: 4.5rem;
+    bottom: auto;
+    height: 62svh;
+    opacity: 0.55;
+  }
+}
+
+/* Content column on the left, portrait on the right:
+   pitch + buttons stack instead of spreading across the width */
+@media (min-width: 701px) {
+  .hc-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+}
+
+/* ===================== HOME: SELECTED WORK ===================== */
+
+.sw {
+  position: relative;
+  background: var(--base-300);
+  color: var(--base-100);
+  padding: 8rem 2rem 6rem;
+}
+
+.sh {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 1.5rem 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.sh-label {
+  grid-column: 1 / -1;
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.sh-label .dc-word:first-of-type {
+  margin-left: 0.35em;
+}
+
+.sh-label .dc-word:last-of-type {
+  margin-right: 0.35em;
+}
+
+.sh-label .dc-glyph {
+  inset: 0;
+  font-size: 1em;
+  background: none;
+  color: var(--code-orange);
+}
+
+.sh-label .dc-char {
+  transform: none;
+}
+
+.sh-title {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(3rem, 8vw, 8rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.sh-count {
+  font-family: "DM Mono", monospace;
+  font-size: 0.85rem;
+  opacity: 0.55;
+}
+
+.sw-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.sw-list {
+  list-style: none;
+}
+
+.sw-item {
+  border-bottom: 1px solid rgba(240, 240, 230, 0.18);
+}
+
+.sw-link {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  grid-template-areas:
+    "num name"
+    ". meta";
+  row-gap: 0.75rem;
+  padding: 3.5rem 0;
+  min-height: 42svh;
+  align-content: center;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.32;
+  transition: opacity 0.8s var(--ease-settle);
+  cursor: default;
+}
+
+a.sw-link {
+  cursor: pointer;
+}
+
+.sw-item.is-active .sw-link {
+  opacity: 1;
+}
+
+.sw-num {
+  grid-area: num;
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  padding-top: 0.6em;
+  transition: color 0.8s var(--ease-settle);
+}
+
+.sw-item.is-active .sw-num {
+  color: var(--code-orange);
+}
+
+.sw-name {
+  grid-area: name;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(2.25rem, 4.6vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.sw-meta {
+  grid-area: meta;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.sw-thumb {
+  display: none;
+}
+
+.sw-preview {
+  position: sticky;
+  top: 6rem;
+  padding-top: 3.5rem;
+}
+
+.sw-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100svh - 12rem);
+  margin-left: auto;
+  background: #161616;
+  overflow: hidden;
+}
+
+.sw-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sw-caption {
+  margin-top: 1rem;
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: rgba(240, 240, 230, 0.6);
+  min-height: 1em;
+}
+
+.sw-foot {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 3rem;
+}
+
+.sw .hc-btn {
+  color: var(--base-100);
+  border-color: rgba(240, 240, 230, 0.5);
+}
+
+.sw .hc-btn:hover,
+.sw .hc-btn:focus-visible {
+  color: var(--base-300);
+  border-color: var(--code-orange);
+}
+
+@media (max-width: 900px) {
+  .sw {
+    padding: 5rem 1rem 4rem;
+  }
+
+  .sw-body {
+    display: block;
+  }
+
+  .sw-preview {
+    display: none;
+  }
+
+  .sw-link {
+    min-height: 0;
+    padding: 2rem 0;
+    opacity: 1;
+    grid-template-areas:
+      "thumb thumb"
+      "num name"
+      ". meta";
+  }
+
+  .sw-num {
+    color: var(--code-orange);
+  }
+
+  .sw-thumb {
+    display: block;
+    grid-area: thumb;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+  }
+}
+
+/* ===================== HOME: SERVICES ===================== */
+
+.sv {
+  position: relative;
+  background: var(--base-100);
+  color: var(--base-300);
+  padding: 8rem 2rem 7rem;
+}
+
+.sv-list {
+  list-style: none;
+}
+
+.sv-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "num title text"
+    ". title tags";
+  column-gap: 2rem;
+  row-gap: 1.25rem;
+  padding: 2.75rem 0;
+}
+
+.sv-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+  transform-origin: left center;
+}
+
+.sv-num {
+  grid-area: num;
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  padding-top: 0.55em;
+  transition: color 0.6s var(--ease-settle);
+}
+
+.sv-title {
+  grid-area: title;
+  position: relative;
+  align-self: start;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.9rem, 3.4vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.sv-caret {
+  display: inline-block;
+  width: 0.07em;
+  height: 0.8em;
+  margin-left: 0.08em;
+  vertical-align: -0.04em;
+  background: var(--code-orange);
+  opacity: 0;
+}
+
+.sv-text {
+  grid-area: text;
+  max-width: 32rem;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  line-height: 1.45;
+  padding-top: 0.35em;
+}
+
+.sv-tags {
+  grid-area: tags;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-self: end;
+}
+
+.sv-tag {
+  font-family: "DM Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+/* tags decode with plain orange glyphs (no filled cell) */
+.sv-tag .dc-glyph {
+  inset: 0;
+  font-size: 1em;
+  background: none;
+  color: var(--code-orange);
+}
+
+.sv-tag .dc-char {
+  transform: none;
+}
+
+/* Hover: the row is "being edited" */
+@media (hover: hover) {
+  .sv-row:hover .sv-num {
+    color: var(--code-orange);
+  }
+
+  .sv-row:hover .sv-caret {
+    animation: hc-blink 1.1s steps(1) infinite;
+    opacity: 1;
+  }
+}
+
+.sv-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem 2rem;
+  margin-top: 5rem;
+}
+
+.sv-cta-text {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 4.5vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+@media (max-width: 900px) {
+  .sv {
+    padding: 5rem 1rem 5rem;
+  }
+
+  .sv-row {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    grid-template-areas:
+      "num title"
+      ". text"
+      ". tags";
+    column-gap: 0.75rem;
+    padding: 2rem 0;
+  }
+}
+
+/* ===================== HERO: fit exactly one screen (v2) ===================== */
+
+@media (min-width: 701px) {
+  .hero-code {
+    height: 100svh;
+    min-height: 560px;
+    gap: clamp(1rem, 3svh, 3rem);
+    padding: clamp(5rem, 11svh, 7rem) 2rem clamp(1.25rem, 3.5svh, 2.5rem);
+  }
+
+  /* Size by whichever is tighter: width or height.
+     27" (tall) keeps the big look; 15" laptops get a balanced size. */
+  .hc-title {
+    font-size: clamp(3.75rem, min(13vw, 20svh), 13rem);
+  }
+
+  /* Portrait: head + shoulders, full hero height under the nav */
+  .hc-portrait {
+    top: 3.5rem;
+    bottom: 0;
+    height: auto;
+  }
+}
+
+/* Mobile: the wider portrait sits behind the headline — keep it a quiet texture */
+@media (max-width: 700px) {
+  .hc-portrait {
+    opacity: 0.22;
+  }
+}
+
+/* Mobile portrait is the half-face crop again — back to the stronger opacity */
+@media (max-width: 700px) {
+  .hc-portrait {
+    opacity: 0.55;
+  }
+}
+
+/* ===================== HERO → WORK: pixel takeover ===================== */
+
+.hero-code > .hc-wipe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5; /* above all hero content */
+  pointer-events: none;
+}
+
+/* Tighter hand-off: the pixel takeover already provides the breathing room */
+.sw {
+  padding-top: 4rem;
+}
+
+/* ===================== WORK → SERVICES: pixel reveal ===================== */
+
+.px-reveal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5; /* above the section content until it clears */
+  pointer-events: none;
+}
+
+/* ===================== HOME: PROCESS ===================== */
+
+.pr {
+  position: relative;
+  background: var(--base-300);
+  color: var(--base-100);
+  padding: 4rem 2rem 0;
+}
+
+.pr-stage {
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: 3rem;
+  align-items: center;
+  padding: 5rem 0 2rem;
+}
+
+.pr-steps-wrap {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.pr-progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.pr-progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--code-orange);
+  transform: scaleY(0.2);
+  transform-origin: top center;
+}
+
+.pr-steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 2.2svh, 1.75rem);
+}
+
+.pr-step {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  opacity: 0.3;
+  transition: opacity 0.6s var(--ease-settle);
+}
+
+.pr-step.is-active {
+  opacity: 1;
+}
+
+.pr-step-num {
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  padding-top: 0.45em;
+  transition: color 0.6s var(--ease-settle);
+}
+
+.pr-step.is-active .pr-step-num {
+  color: var(--code-orange);
+}
+
+.pr-step-title {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 2.4vw, 2.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.pr-step-text {
+  max-width: 26rem;
+  margin-top: 0.4rem;
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  /* only the active step shows its description */
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.6s var(--ease-settle);
+}
+
+.pr-step.is-active .pr-step-text {
+  max-height: 4.5em;
+}
+
+/* --- the artboard (a mini web page) --- */
+
+.pr-artboard {
+  position: relative;
+  width: 100%;
+  max-height: calc(100svh - 9rem);
+  aspect-ratio: 16 / 10;
+  margin-left: auto;
+  background: var(--base-100);
+  color: var(--base-300);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.pr-chrome {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 2.4rem;
+  padding: 0 0.9rem;
+  background: #e2e2d6;
+  border-bottom: 1px solid rgba(15, 15, 15, 0.12);
+  font-family: "DM Mono", monospace;
+  font-size: 0.7rem;
+}
+
+.pr-dots {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.pr-dots i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: rgba(15, 15, 15, 0.25);
+}
+
+.pr-url {
+  flex: 1;
+  max-width: 22rem;
+  margin: 0 auto;
+  padding: 0.3rem 0.8rem;
+  text-align: center;
+  background: var(--base-100);
+  border-radius: 99px;
+}
+
+.pr-live {
+  color: var(--code-orange);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.pr-page {
+  position: relative;
+  flex: 1;
+}
+
+.pr-design,
+.pr-wire,
+.pr-brief {
+  position: absolute;
+  inset: 0;
+}
+
+.pr-design-block,
+.pr-wire-block {
+  position: absolute;
+}
+
+/* wireframe */
+.pr-wire-block {
+  border: 1px dashed rgba(15, 15, 15, 0.4);
+  display: flex;
+  align-items: flex-start;
+  padding: 0.35rem 0.45rem;
+}
+
+.pr-wire-block span {
+  font-family: "DM Mono", monospace;
+  font-size: 0.6rem;
+  color: rgba(15, 15, 15, 0.5);
+}
+
+/* design */
+.pr-d-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "DM Serif Display", serif;
+  font-size: clamp(0.8rem, 1.1vw, 1.1rem);
+}
+
+.pr-d-links {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.pr-d-links i {
+  width: 2.2rem;
+  height: 0.35rem;
+  background: rgba(15, 15, 15, 0.25);
+}
+
+.pr-d-title {
+  font-family: "Instrument Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.4rem, 2.9vw, 3.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.pr-d-sub {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.pr-d-sub i {
+  height: 0.35rem;
+  background: rgba(15, 15, 15, 0.22);
+}
+
+.pr-d-sub i:last-child {
+  width: 70%;
+}
+
+.pr-d-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--base-300);
+  color: var(--base-100);
+  font-family: "DM Mono", monospace;
+  font-size: clamp(0.55rem, 0.75vw, 0.75rem);
+  text-transform: uppercase;
+}
+
+.pr-d-image {
+  overflow: hidden;
+}
+
+.pr-d-card--ink {
+  background: var(--base-300);
+}
+
+.pr-d-card--orange {
+  background: var(--code-orange);
+}
+
+.pr-d-card--line {
+  border: 1px solid rgba(15, 15, 15, 0.3);
+}
+
+/* brief */
+.pr-brief {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0 8%;
+  font-family: "DM Mono", monospace;
+  font-size: clamp(0.75rem, 1.2vw, 1.15rem);
+  white-space: pre;
+}
+
+.pr-brief-line:first-child {
+  color: var(--code-orange);
+  margin-bottom: 0.6rem;
+}
+
+/* code panel */
+.pr-code {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 54%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0 5%;
+  background: #161616;
+  color: #cfcfc4;
+  font-family: "DM Mono", monospace;
+  font-size: clamp(0.6rem, 0.95vw, 0.95rem);
+  white-space: pre;
+}
+
+.pr-code b {
+  font-weight: 500;
+  color: var(--code-orange);
+}
+
+.pr-code em {
+  font-style: normal;
+  color: #9fb8d6;
+}
+
+.pr-code s {
+  text-decoration: none;
+  color: #e0d49a;
+}
+
+@media (max-width: 900px) {
+  .pr {
+    padding: 3rem 1rem 0;
+  }
+
+  .pr-stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 1.5rem;
+    padding: 4.5rem 0 1.5rem;
+  }
+
+  .pr-artboard {
+    order: -1;
+  }
+
+  /* on small screens only the active step is shown */
+  .pr-step {
+    display: none;
+  }
+
+  .pr-step.is-active {
+    display: grid;
+  }
+
+  .pr-steps-wrap {
+    padding-left: 1rem;
+    min-height: 7.5rem;
+  }
+}
+
+/* chrome height is animated from 0; keep its contents from spilling while it grows */
+.pr-chrome {
+  overflow: hidden;
+}
+
+/* chrome divider drawn inside the bar, so a collapsed (0-height) bar leaves no 1px line */
+.pr-chrome {
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 rgba(15, 15, 15, 0.12);
+}
+
+.pr-d-button {
+  white-space: nowrap;
+  font-size: clamp(0.42rem, 0.75vw, 0.75rem);
+}
+
+/* ===================== HOME: GLOBE (about + clients + testimonials) ===================== */
+
+.gl {
+  position: relative;
+  background: var(--base-100);
+  color: var(--base-300);
+  padding: 6rem 2rem 0;
+}
+
+.gl-stage {
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 3rem;
+  align-items: center;
+  padding: 5rem 0 2rem;
+}
+
+.gl-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.gl-chips {
+  list-style: none;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.gl-chip {
+  font-family: "DM Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  opacity: 0.45;
+  transition:
+    background-color 0.5s var(--ease-settle),
+    color 0.5s var(--ease-settle),
+    border-color 0.5s var(--ease-settle),
+    opacity 0.5s var(--ease-settle);
+}
+
+.gl-chip.is-reached {
+  opacity: 1;
+  border-color: var(--code-orange);
+  color: var(--code-orange);
+}
+
+.gl-chip.is-active {
+  opacity: 1;
+  background: var(--code-orange);
+  border-color: var(--code-orange);
+  color: var(--base-300);
+}
+
+.gl-panels {
+  position: relative;
+  min-height: 16rem;
+}
+
+.gl-panel {
+  position: absolute;
+  inset: 0 0 auto 0;
+}
+
+.gl-kicker {
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--code-orange);
+  margin-bottom: 1.25rem;
+}
+
+.gl-lead {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1.35rem, 2.1vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  max-width: 34rem;
+}
+
+.gl-lead--big {
+  font-weight: 500;
+  font-size: clamp(2rem, 3.6vw, 3.8rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.gl-quote {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1.3rem, 2vw, 2rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  max-width: 34rem;
+}
+
+.gl-cite {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 1.5rem;
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.gl-cite span:last-child {
+  opacity: 0.6;
+}
+
+.gl-globe {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: calc(100svh - 8rem);
+  overflow: hidden;
+}
+
+.gl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .gl {
+    padding: 4rem 1rem 0;
+  }
+
+  .gl-stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1rem;
+    padding: 4.5rem 0 1.5rem;
+  }
+
+  .gl-globe {
+    order: -1;
+    max-height: none;
+  }
+
+  .gl-copy {
+    gap: 1rem;
+  }
+
+  .gl-panels {
+    min-height: 13rem;
+  }
+}
+
+/* ===================== GLOBE → FOOTER: pixel exit ===================== */
+
+.px-exit {
+  position: relative;
+  z-index: 2;
+  height: 100svh;
+  margin-bottom: -100svh; /* overlaps the footer-revealer: adds no scroll length */
+  pointer-events: none;
+}
+
+.px-exit canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* ===================== FOOTER: fixes + CTA ===================== */
+
+/* clear the fixed "Portfolio / MENU" bar (it used to sit on top of the links) */
+.footer-content {
+  padding-top: 5.5rem;
+}
+
+/* the conversion point: one clear action, centred between the hands */
+.footer-cta-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.footer-cta {
+  pointer-events: auto;
+  background: var(--code-orange);
+  border-color: var(--code-orange);
+  color: var(--base-300);
+  font-size: 0.9rem;
+  padding: 1.1rem 1.6rem;
+}
+
+.footer-cta:hover,
+.footer-cta:focus-visible {
+  background: var(--base-100);
+  border-color: var(--base-100);
+  color: var(--base-300);
+}
+
+/* mobile: buttons go full width (hero rule) — keep the page's side margins */
+@media (max-width: 700px) {
+  .footer-cta-wrap {
+    padding: 0 1rem;
+  }
+}

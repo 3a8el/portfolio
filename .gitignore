@@ -1,0 +1,20 @@
+# dependencies & build output (recreated by `npm install` / `npm run dev`)
+node_modules/
+.next/
+out/
+
+# environment / secrets
+.env*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Reference material, not part of the site (third-party tutorial projects, ~434 MB).
+# Still on disk — just not tracked.
+sections examples/
+
+# Old one-off test scripts and screenshots
+check_split*.js
+split_*.png
