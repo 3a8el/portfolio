@@ -2733,3 +2733,198 @@ a.sw-link {
 .pg.is-viewing .pg-bar {
   opacity: 0;
 }
+
+/* ===================== MENU (redesign) ===================== */
+
+.menu {
+  overflow: hidden;
+  padding: 7rem 2rem;
+}
+
+/* solid ink base under the mosaic (blurred cell edges never show the page) */
+.menu-bg {
+  background: var(--base-300);
+}
+
+.menu-mosaic {
+  position: absolute;
+  inset: -4%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.menu-cell {
+  position: absolute;
+  transform: scale(1.25); /* overlap neighbours so blur reads as one field */
+  will-change: filter, opacity;
+  visibility: hidden;
+}
+
+.menu-cell-warm {
+  position: absolute;
+  inset: 0;
+  background: var(--code-orange);
+  opacity: 0;
+}
+
+/* one typeface for every item, like the site headlines */
+.menu-item,
+.menu-item.sans {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(3rem, min(6vw, 12svh), 7rem);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  transition: opacity 0.5s var(--ease-settle);
+}
+
+.item-index {
+  font-family: "DM Mono", monospace;
+  letter-spacing: 0;
+  transition: color 0.4s var(--ease-settle);
+}
+
+/* the slanted divider becomes the orange caret riding the end of the word */
+.item-divider {
+  align-self: center;
+  width: 0.05em;
+  height: 0.78em;
+  margin: 0.06em 0 0 0.06em;
+  background: var(--code-orange);
+  transform: scaleY(0);
+  transform-origin: center bottom;
+}
+
+/* once typed, carets rest hidden; hovering a word makes its caret blink */
+.menu.is-typed .item-divider {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .menu.is-typed .menu-item:hover .item-divider {
+    opacity: 1;
+    animation: hc-blink 1.1s steps(1) infinite;
+  }
+
+  .menu-item:hover .item-index {
+    color: var(--code-orange);
+  }
+
+  .menu:has(.menu-item:hover) .menu-item:not(:hover) {
+    opacity: 0.32;
+  }
+}
+
+/* letters flash a signature glyph as they land */
+.menu .glyph-flash {
+  position: relative;
+  color: transparent;
+}
+
+.menu .glyph-flash::after {
+  content: attr(data-glyph);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "DM Mono", monospace;
+  font-size: 0.6em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--code-orange);
+}
+
+/* contact column */
+.menu-aside {
+  position: absolute;
+  right: 2rem;
+  bottom: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.9rem;
+  text-align: right;
+  font-family: "DM Mono", monospace;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--base-100);
+}
+
+.menu-aside a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.4s var(--ease-settle);
+}
+
+.menu-aside a:hover {
+  color: var(--code-orange);
+}
+
+.menu-aside-email {
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-size: clamp(1.2rem, 1.8vw, 1.8rem);
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.menu-aside-socials {
+  list-style: none;
+  display: flex;
+  gap: 1.25rem;
+}
+
+.menu-dot {
+  color: var(--code-orange);
+  animation: hc-blink 1.6s steps(1) infinite;
+}
+
+.menu-aside-time {
+  opacity: 0.6;
+}
+
+@media (max-width: 1000px) {
+  .menu {
+    justify-content: flex-start;
+    padding: 6.5rem 1.25rem;
+  }
+
+  .menu-item,
+  .menu-item.sans {
+    font-size: 2.75rem;
+  }
+
+  .menu-aside {
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 1.5rem;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .menu-aside-socials {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+}
+
+/* phones: contact block flows under the items, pushed to the bottom */
+@media (max-width: 1000px) {
+  .menu {
+    padding-bottom: 1.5rem;
+  }
+
+  .menu-aside {
+    position: static;
+    margin-top: auto;
+    gap: 0.6rem;
+  }
+}
+
+/* pixel-transition canvases snap to whole cells, so they can be a little
+   wider than the screen (e.g. 17 × 24px = 408px on a 390px phone) — clip
+   them to their section so the page never gets wider than the viewport */
+section:has(> .px-reveal),
+.px-exit {
+  overflow-x: clip;
+}
