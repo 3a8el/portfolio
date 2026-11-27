@@ -267,11 +267,28 @@ export default function NavMenu() {
         flickerTextTo(navTogglerRef.current, nextOpen ? "Close" : "Menu");
       };
 
-      const close = () => {
+      const close = (e) => {
         if (!menu.classList.contains("is-menu-open")) return;
         menu.classList.remove("is-menu-open", "is-typed");
-        tl.reverse();
         flickerTextTo(navTogglerRef.current, "Menu");
+
+        // A link to ANOTHER page: the page transition covers the screen in
+        // ~0.75s, so close instantly behind it (the slow 2.5s rewind would
+        // still be playing on the new page). Same-page links rewind normally.
+        const link = e?.currentTarget;
+        const url = link?.href ? new URL(link.href, window.location.href) : null;
+        const leavesPage =
+          url && url.origin === window.location.origin && url.pathname !== window.location.pathname;
+        if (leavesPage) {
+          menu.classList.add("is-closing-behind"); // stays visible until covered
+          setTimeout(() => {
+            tl.pause();
+            tl.progress(0);
+            menu.classList.remove("is-closing-behind");
+          }, 800);
+        } else {
+          tl.reverse();
+        }
       };
 
       // Menu items are hidden in CSS until this point (prevents a flash on load)

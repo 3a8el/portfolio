@@ -2928,3 +2928,36 @@ section:has(> .px-reveal),
 .px-exit {
   overflow-x: clip;
 }
+
+/* ===================== PAGE TRANSITION (pixel) ===================== */
+
+.pt-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.pt-label {
+  position: fixed;
+  inset: 0;
+  z-index: 201;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-settle);
+  font-family: "Instrument Sans", "DM Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(3rem, 9vw, 9rem);
+  letter-spacing: -0.045em;
+  color: var(--base-100);
+}
+
+/* menu stays on screen (non-interactive) while the page transition covers it */
+.menu.is-closing-behind {
+  pointer-events: none;
+}
