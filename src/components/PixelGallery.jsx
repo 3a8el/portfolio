@@ -77,9 +77,11 @@ export default function PixelGallery() {
       H = r.height;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const small = W < 700;
-      TW = small ? 200 : 320;
+      // big tiles, sized to the screen: ~3 columns on desktop (6–8 tiles in
+      // view), ~1.4 on phones — a calmer board with fewer pieces at once
+      TW = small ? Math.round(W * 0.7) : Math.round(Math.min(640, Math.max(380, W / 3.3)));
       TH = Math.round(TW / 1.5); // images are 3:2
-      GAP = small ? 20 : 32;
+      GAP = small ? 24 : 48;
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       buildCaches();
@@ -92,7 +94,9 @@ export default function PixelGallery() {
       x: c * SX() + off.x,
       y: r * SY() + (Math.abs(c) % 2 ? SY() / 2 : 0) + off.y,
     });
-    const imageFor = (c, r) => (((c * 7 + r * 5) % 12) + 12) % 12;
+    // which plate a tile shows; (5, 3) never repeats a plate within 2 tiles
+    // in any direction (the old (7, 5) repeated along diagonals)
+    const imageFor = (c, r) => (((c * 5 + r * 3) % 12) + 12) % 12;
 
     // camera offset (+ velocity for momentum)
     const off = { x: 0, y: 0 };
