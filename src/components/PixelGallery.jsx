@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { gsap } from "@/lib/gsap";
-import { DecodeText, GLYPHS, runDecode, prefersReducedMotion } from "@/lib/decode";
+import { DecodeText, runDecode, prefersReducedMotion } from "@/lib/decode";
 
 /*
  * Gallery — "Pixel canvas".
  * An endless, draggable board of image tiles. Every tile rests as coarse
  * pixel blocks; the tile in focus (under the cursor, or nearest the centre
- * on touch) sharpens in hard steps — 48 → 24 → 12 → 6 → 3 → sharp — with a
- * flicker of orange code cells at each step (snap), the last step fading
- * in softly (settle). Click a tile to open it full-screen, resolving again.
+ * on touch) sharpens in hard steps — 48 → 24 → 12 → 6 → 3 → sharp — with
+ * scattered cells of the sharp image arriving early at each step (snap), the
+ * last step fading in softly (settle). No overlay colour: every plate keeps
+ * its own palette. Click a tile to open it full-screen, resolving again.
  */
 
 // ✏️ Placeholder plates (titles/years)
@@ -167,29 +168,29 @@ export default function PixelGallery() {
       }
       ctx.globalAlpha = 1;
 
-      // snap: orange code cells flicker over the tile right after each step
+      // snap: right after each step, scattered cells show the SHARP image a
+      // moment early — the resolution arrives cell by cell, in the image's own
+      // colours (no overlay colour: every plate keeps its palette)
       const since = now - t.flash;
-      if (since < 140) {
-        const px = Math.max(8, LEVELS[Math.max(li, 2)]);
+      if (since < 160 && li > 0) {
+        const src = images[img];
+        const px = LEVELS[li];
         const cols = Math.ceil(TW / px), rows = Math.ceil(TH / px);
-        const n = Math.round(cols * rows * 0.12 * (1 - since / 140));
-        ctx.font = `500 ${Math.round(px * 0.55)}px "DM Mono", monospace`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        const n = Math.round(cols * rows * 0.18 * (1 - since / 160));
+        const kx = src.naturalWidth / TW, ky = src.naturalHeight / TH;
+        ctx.globalAlpha = focused ? 1 : 0.55;
+        ctx.imageSmoothingEnabled = true;
         let seed = (t.flash | 0) % 9973;
         for (let i = 0; i < n; i++) {
           seed = (seed * 9301 + 49297) % 233280;
-          const cc = seed % cols;
+          const cc = (seed >> 4) % cols;
           seed = (seed * 9301 + 49297) % 233280;
-          const rr = seed % rows;
-          ctx.fillStyle = ORANGE;
-          ctx.fillRect(x + cc * px, y + rr * px, px, px);
-          if (px >= 12) {
-            ctx.fillStyle = INK;
-            // (seed >> 4): the generator's low bits barely vary, which showed only "a"
-            ctx.fillText(GLYPHS[((seed >> 4) + i) % GLYPHS.length], x + cc * px + px / 2, y + rr * px + px / 2);
-          }
+          const rr = (seed >> 4) % rows;
+          const cx = cc * px, cy = rr * px;
+          const w = Math.min(px, TW - cx), h = Math.min(px, TH - cy);
+          ctx.drawImage(src, cx * kx, cy * ky, w * kx, h * ky, x + cx, y + cy, w, h);
         }
+        ctx.globalAlpha = 1;
       }
     };
 
@@ -420,6 +421,12 @@ function PixelViewer({ index, onClose, onChange }) {
     const run = () => {
       if (cancelled) return;
       const box = root.querySelector(".pv-frame").getBoundingClientRect();
+      // just after opening, the viewer may not be laid out yet (0 × 0):
+      // drawing into a 0-size canvas throws, so wait a frame and retry
+      if (!box.width || !box.height || !img.naturalWidth) {
+        raf = requestAnimationFrame(run);
+        return;
+      }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
       const w = Math.round(img.naturalWidth * scale);
@@ -432,7 +439,9 @@ function PixelViewer({ index, onClose, onChange }) {
       const levels = prefersReducedMotion() ? [1] : [64, 32, 16, 8, 4, 2, 1];
       const t0 = performance.now();
       const draw = (now) => {
-        const step = Math.min(levels.length - 1, Math.floor((now - t0) / 90));
+        // rAF timestamps can be slightly earlier than t0 → clamp at 0
+        // (a negative step gave NaN sizes and a 0-size canvas, which throws)
+        const step = Math.min(levels.length - 1, Math.max(0, Math.floor((now - t0) / 90)));
         const px = levels[step] * dpr;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         if (px <= dpr) {
@@ -448,17 +457,13 @@ function PixelViewer({ index, onClose, onChange }) {
         tmp.getContext("2d").drawImage(img, 0, 0, sw, sh);
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(tmp, 0, 0, canvas.width, canvas.height);
-        // orange code cells flicker on the coarse steps
-        if (levels[step] >= 8) {
-          ctx.font = `500 ${Math.round(px * 0.5)}px "DM Mono", monospace`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          for (let i = 0; i < sw * sh * 0.1; i++) {
-            const cx = (Math.random() * sw) | 0, cy = (Math.random() * sh) | 0;
-            ctx.fillStyle = ORANGE;
-            ctx.fillRect(cx * px, cy * px, px, px);
-            ctx.fillStyle = INK;
-            ctx.fillText(GLYPHS[(Math.random() * 5) | 0], cx * px + px / 2, cy * px + px / 2);
+        // scattered cells show the sharp image early, in its own colours
+        if (levels[step] >= 4) {
+          const kx = img.naturalWidth / canvas.width, ky = img.naturalHeight / canvas.height;
+          ctx.imageSmoothingEnabled = true;
+          for (let i = 0; i < sw * sh * 0.15; i++) {
+            const cx = ((Math.random() * sw) | 0) * px, cy = ((Math.random() * sh) | 0) * px;
+            ctx.drawImage(img, cx * kx, cy * ky, px * kx, px * ky, cx, cy, px, px);
           }
         }
         raf = requestAnimationFrame(draw);
