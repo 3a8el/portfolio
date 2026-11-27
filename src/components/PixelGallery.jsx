@@ -33,7 +33,8 @@ const ORANGE = "#ff6426";
 
 export default function PixelGallery() {
   const rootRef = useRef(null);
-  const [viewer, setViewer] = useState(-1); // plate index open in the viewer
+  const [open, setOpen] = useState(null); // { index, key, rect } of the clicked tile
+  const boardApi = useRef({}); // lets the viewer hide/freeze/find tiles on the board
   const openRef = useRef(() => {});
 
   useEffect(() => {
@@ -194,9 +195,61 @@ export default function PixelGallery() {
       }
     };
 
+    // ---------- viewer hand-off (the clicked frame grows out of its slot) ----------
+    let hiddenKey = null; // tile whose frame is currently out in the viewer
+    let frozen = false; // board holds still while a frame is open (its slot must stay put)
+
+    const toScreen = (x, y) => {
+      const r = board.getBoundingClientRect();
+      return { x: x + r.left, y: y + r.top };
+    };
+
+    boardApi.current = {
+      setFrozen: (v) => {
+        frozen = v;
+        vel.x = vel.y = 0;
+        // fade the board's own headline + bar so they don't show through the viewer
+        root.classList.toggle("is-viewing", v);
+      },
+      hide: (key) => {
+        hiddenKey = key;
+      },
+      unhide: () => {
+        // the returning frame lands in coarse blocks (its last flight step);
+        // hand the slot back at a matching block size so there's no sharp flash
+        const t = hiddenKey && tiles.get(hiddenKey);
+        if (t) {
+          t.level = REST - 1;
+          t.lastStep = performance.now();
+        }
+        hiddenKey = null;
+      },
+      // nearest visible tile showing this image (where a closing frame can land)
+      find: (index) => {
+        let best = null;
+        let bestD = Infinity;
+        const cMin = Math.floor(-off.x / SX()) - 1, cMax = Math.ceil((W - off.x) / SX()) + 1;
+        const rMin = Math.floor(-off.y / SY()) - 2, rMax = Math.ceil((H - off.y) / SY()) + 1;
+        for (let c = cMin; c <= cMax; c++) {
+          for (let r = rMin; r <= rMax; r++) {
+            if (imageFor(c, r) !== index) continue;
+            const { x, y } = tileXY(c, r);
+            if (x < 0 || y < 0 || x + TW > W || y + TH > H) continue; // fully on screen only
+            const d = Math.hypot(x + TW / 2 - W / 2, y + TH / 2 - H / 2);
+            if (d < bestD) {
+              bestD = d;
+              const s = toScreen(x, y);
+              best = { key: `${c},${r}`, rect: { x: s.x, y: s.y, w: TW, h: TH } };
+            }
+          }
+        }
+        return best;
+      },
+    };
+
     const frame = (now) => {
       // momentum
-      if (!dragging) {
+      if (!dragging && !frozen) {
         off.x += vel.x;
         off.y += vel.y;
         vel.x *= 0.92;
@@ -229,6 +282,7 @@ export default function PixelGallery() {
           if (x > W || y > H || x + TW < 0 || y + TH < 0) continue;
           const key = `${c},${r}`;
           const t = tileState(key, !booted);
+          if (key === hiddenKey) continue; // its frame is out in the viewer: leave the slot empty
           if (!booted && !t.bootDelay) {
             // boot spreads outward from the centre
             t.bootDelay = 250 + Math.hypot(x + TW / 2 - W / 2, y + TH / 2 - H / 2) * 0.9;
@@ -273,6 +327,7 @@ export default function PixelGallery() {
     let last = { x: 0, y: 0, t: 0 };
 
     const onDown = (e) => {
+      if (frozen) return;
       dragging = true;
       moved = 0;
       vel.x = vel.y = 0;
@@ -304,12 +359,19 @@ export default function PixelGallery() {
         // a click, not a drag: open the tile under the pointer
         const r = board.getBoundingClientRect();
         const hit = tileAt(e.clientX - r.left, e.clientY - r.top);
-        if (hit) openRef.current(imageFor(hit.c, hit.r));
+        if (hit) {
+          openRef.current({
+            index: imageFor(hit.c, hit.r),
+            key: `${hit.c},${hit.r}`,
+            rect: { x: hit.x + r.left, y: hit.y + r.top, w: TW, h: TH },
+          });
+        }
       }
     };
     const onLeave = () => { pointer.inside = false; };
     const onWheel = (e) => {
       e.preventDefault();
+      if (frozen) return;
       vel.x = 0;
       vel.y = 0;
       off.x -= e.shiftKey ? e.deltaY : e.deltaX;
@@ -325,7 +387,7 @@ export default function PixelGallery() {
 
     // keyboard: arrow keys pan the board
     const onKey = (e) => {
-      if (document.querySelector(".pv.is-open")) return;
+      if (frozen) return;
       const step = 120;
       if (e.key === "ArrowLeft") vel.x = 0, (off.x += step);
       if (e.key === "ArrowRight") vel.x = 0, (off.x -= step);
@@ -367,7 +429,7 @@ export default function PixelGallery() {
     };
   }, []);
 
-  openRef.current = (i) => setViewer(i);
+  openRef.current = (hit) => setOpen({ ...hit, id: Date.now() });
 
   return (
     <section ref={rootRef} className="pg">
@@ -393,127 +455,244 @@ export default function PixelGallery() {
         <a href="#contact">Contact ↓</a>
       </div>
 
-      <PixelViewer index={viewer} onClose={() => setViewer(-1)} onChange={setViewer} />
+      <GrowViewer open={open} onClosed={() => setOpen(null)} boardApi={boardApi} />
     </section>
   );
 }
 
 /*
- * Full-screen viewer: the plate resolves from coarse blocks to sharp,
- * with an orange code flicker per step, and a decoding caption.
+ * Shared-element viewer: the clicked frame grows out of its slot on the
+ * board to the centre of the screen, and on close flies back into place.
+ * While it grows, the resolution catches up in hard steps (16 → 8 → 4 →
+ * 2px → sharp): a bigger frame needs more pixels, and they arrive in steps.
+ * Prev / next swap the plate in place; closing returns the frame to the
+ * nearest tile showing that plate (or fades out if none is on screen).
  */
-function PixelViewer({ index, onClose, onChange }) {
+const FLIGHT_PX = [16, 8, 4, 2]; // block size during each quarter of the flight
+
+function GrowViewer({ open, onClosed, boardApi }) {
   const ref = useRef(null);
-  const open = index >= 0;
+  const api = useRef({});
+  const onClosedRef = useRef(onClosed);
+  onClosedRef.current = onClosed;
+  const [mounted, setMounted] = useState(false);
+  const [plate, setPlate] = useState(0);
 
+  useEffect(() => setMounted(true), []);
+
+  // ---------- canvas engine (set up once the portal exists) ----------
   useEffect(() => {
+    if (!mounted) return;
     const root = ref.current;
-    if (!open) return;
-    const canvas = root.querySelector(".pv-canvas");
+    const canvas = root.querySelector(".gv-canvas");
     const ctx = canvas.getContext("2d");
-    const plate = PLATES[index];
-    const img = new Image();
-    img.src = plate.src;
+    const tmp = document.createElement("canvas");
+    const tctx = tmp.getContext("2d");
+    const reduce = prefersReducedMotion();
+    const images = PLATES.map((p) => {
+      const img = new Image();
+      img.src = p.src;
+      return img;
+    });
+
+    // V = the flying frame: rect, flight progress p (0 = in its slot, 1 = open),
+    // backdrop opacity, alpha (for the fade-out fallback)
+    const V = { index: 0, x: 0, y: 0, w: 0, h: 0, p: 0, back: 0, alpha: 1, active: false, closing: false };
+    let W = 0, H = 0, dpr = 1;
     let raf = null;
-    let cancelled = false;
-    const stops = [];
+    let tl = null;
 
-    const run = () => {
-      if (cancelled) return;
-      const box = root.querySelector(".pv-frame").getBoundingClientRect();
-      // just after opening, the viewer may not be laid out yet (0 × 0):
-      // drawing into a 0-size canvas throws, so wait a frame and retry
-      if (!box.width || !box.height || !img.naturalWidth) {
-        raf = requestAnimationFrame(run);
-        return;
-      }
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
-      const w = Math.round(img.naturalWidth * scale);
-      const h = Math.round(img.naturalHeight * scale);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-
-      const levels = prefersReducedMotion() ? [1] : [64, 32, 16, 8, 4, 2, 1];
-      const t0 = performance.now();
-      const draw = (now) => {
-        // rAF timestamps can be slightly earlier than t0 → clamp at 0
-        // (a negative step gave NaN sizes and a 0-size canvas, which throws)
-        const step = Math.min(levels.length - 1, Math.max(0, Math.floor((now - t0) / 90)));
-        const px = levels[step] * dpr;
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        if (px <= dpr) {
-          ctx.imageSmoothingEnabled = true;
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          return; // resolved
-        }
-        const sw = Math.max(1, Math.ceil(canvas.width / px));
-        const sh = Math.max(1, Math.ceil(canvas.height / px));
-        const tmp = document.createElement("canvas");
-        tmp.width = sw;
-        tmp.height = sh;
-        tmp.getContext("2d").drawImage(img, 0, 0, sw, sh);
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(tmp, 0, 0, canvas.width, canvas.height);
-        // scattered cells show the sharp image early, in its own colours
-        if (levels[step] >= 4) {
-          const kx = img.naturalWidth / canvas.width, ky = img.naturalHeight / canvas.height;
-          ctx.imageSmoothingEnabled = true;
-          for (let i = 0; i < sw * sh * 0.15; i++) {
-            const cx = ((Math.random() * sw) | 0) * px, cy = ((Math.random() * sh) | 0) * px;
-            ctx.drawImage(img, cx * kx, cy * ky, px * kx, px * ky, cx, cy, px, px);
-          }
-        }
-        raf = requestAnimationFrame(draw);
-      };
-      raf = requestAnimationFrame(draw);
-
-      const chars = [...root.querySelectorAll(".pv-caption .dc-char")];
-      chars.forEach((c) => c.classList.remove("is-resolved"));
-      stops.push(runDecode(chars, { delay: 0.25, stagger: 0.02, scramble: 0.25, step: 0.05 }));
+    const resize = () => {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      if (V.active && !V.closing && !(tl && tl.isActive())) Object.assign(V, fit(images[V.index]));
+      draw();
     };
 
-    (img.decode ? img.decode().catch(() => {}) : new Promise((r) => (img.onload = r))).then(run);
-    gsap.fromTo(root, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "power2.out" });
+    // where an open frame sits: centred, leaving room for the caption bar
+    const fit = (img) => {
+      const small = W < 700;
+      const padX = small ? 16 : 64;
+      const top = small ? 64 : 72;
+      const bottom = small ? 120 : 84;
+      const aw = W - padX * 2;
+      const ah = H - top - bottom;
+      const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1.5;
+      let w = aw;
+      let h = w / ratio;
+      if (h > ah) {
+        h = ah;
+        w = h * ratio;
+      }
+      return { x: (W - w) / 2, y: top + (ah - h) / 2, w, h };
+    };
+
+    const draw = () => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (!V.active) return;
+
+      ctx.fillStyle = `rgba(15, 15, 15, ${V.back})`;
+      ctx.fillRect(0, 0, W, H);
+
+      const img = images[V.index];
+      if (!img.naturalWidth || V.w < 1 || V.h < 1) return;
+      ctx.globalAlpha = V.alpha;
+
+      // sharp when fully open; stepped blocks in flight. A closing frame keeps
+      // its coarsest blocks right down to the slot, matching the board's mosaic.
+      const inFlight = V.p < 0.999 && (V.p > 0.001 || V.closing);
+      const px = inFlight ? FLIGHT_PX[Math.min(FLIGHT_PX.length - 1, Math.floor(V.p * FLIGHT_PX.length))] : 1;
+      if (px === 1) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(img, V.x, V.y, V.w, V.h);
+      } else {
+        tmp.width = Math.max(1, Math.ceil(V.w / px));
+        tmp.height = Math.max(1, Math.ceil(V.h / px));
+        tctx.imageSmoothingQuality = "high";
+        tctx.drawImage(img, 0, 0, tmp.width, tmp.height);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(tmp, V.x, V.y, V.w, V.h);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const loop = () => {
+      draw();
+      raf = V.active ? requestAnimationFrame(loop) : null;
+    };
+    const startLoop = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+
+    const D = (s) => (reduce ? 0 : s); // durations collapse with reduced motion
+
+    // ---------- open: grow out of the slot ----------
+    api.current.open = ({ index, rect, key }) => {
+      if (V.active) return;
+      tl?.kill();
+      Object.assign(V, { index, ...rect, p: 0, back: 0, alpha: 1, active: true, closing: false });
+      boardApi.current.hide(key);
+      boardApi.current.setFrozen(true);
+      root.classList.add("is-open");
+      root.classList.remove("ui-on");
+      setPlate(index);
+      startLoop();
+
+      const to = fit(images[index]);
+      tl = gsap.timeline();
+      tl.to(V, { ...to, duration: D(0.9), ease: "expo.inOut" }, 0);
+      tl.to(V, { p: 1, duration: D(0.9), ease: "none" }, 0);
+      tl.to(V, { back: 0.94, duration: D(0.55), ease: "power2.out" }, 0);
+      tl.call(() => root.classList.add("ui-on"), null, D(0.6));
+    };
+
+    // ---------- close: fly back into a slot ----------
+    const finish = () => {
+      V.active = false;
+      V.closing = false;
+      draw();
+      boardApi.current.unhide();
+      boardApi.current.setFrozen(false);
+      root.classList.remove("is-open");
+      onClosedRef.current();
+    };
+
+    api.current.close = () => {
+      if (!V.active || V.closing) return;
+      V.closing = true;
+      root.classList.remove("ui-on");
+      tl?.kill();
+
+      const target = boardApi.current.find(V.index);
+      tl = gsap.timeline({ onComplete: finish });
+      if (target) {
+        boardApi.current.hide(target.key); // land in this slot
+        tl.to(V, { ...target.rect, duration: D(0.8), ease: "expo.inOut" }, 0);
+        tl.to(V, { p: 0, duration: D(0.8), ease: "none" }, 0);
+        tl.to(V, { back: 0, duration: D(0.6), ease: "power2.inOut" }, D(0.15));
+      } else {
+        // no tile with this plate on screen: dissolve instead
+        tl.to(V, { alpha: 0, back: 0, duration: D(0.45), ease: "power2.inOut" }, 0);
+      }
+    };
+
+    // ---------- prev / next: swap in place, re-resolve ----------
+    api.current.go = (dir) => {
+      if (!V.active || V.closing) return;
+      V.index = (V.index + dir + PLATES.length) % PLATES.length;
+      setPlate(V.index);
+      const to = fit(images[V.index]);
+      gsap.to(V, { ...to, duration: D(0.5), ease: "expo.out", overwrite: "auto" });
+      gsap.fromTo(V, { p: 0.26 }, { p: 1, duration: D(0.45), ease: "none" });
+    };
 
     const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") onChange((index + 1) % PLATES.length);
-      if (e.key === "ArrowLeft") onChange((index - 1 + PLATES.length) % PLATES.length);
+      if (!V.active) return;
+      if (e.key === "Escape") api.current.close();
+      if (e.key === "ArrowRight") api.current.go(1);
+      if (e.key === "ArrowLeft") api.current.go(-1);
     };
+    // clicking the backdrop (outside the frame) closes
+    const onCanvasClick = (e) => {
+      const inside = e.clientX >= V.x && e.clientX <= V.x + V.w && e.clientY >= V.y && e.clientY <= V.y + V.h;
+      if (!inside) api.current.close();
+    };
+
     window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", resize);
+    canvas.addEventListener("click", onCanvasClick);
+    resize();
 
     return () => {
-      cancelled = true;
+      tl?.kill();
       if (raf) cancelAnimationFrame(raf);
-      stops.forEach((fn) => fn());
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", resize);
+      canvas.removeEventListener("click", onCanvasClick);
     };
-  }, [index, open, onClose, onChange]);
+  }, [mounted, boardApi]);
 
-  if (!open) return <div ref={ref} className="pv" aria-hidden="true" />;
-  const plate = PLATES[index];
+  // a click on the board opens the viewer
+  useEffect(() => {
+    if (open && api.current.open) api.current.open(open);
+  }, [open]);
 
-  // Portal to <body>: inside <main> (its own stacking layer) the viewer could
-  // never rise above the fixed nav, whose "MENU" bled through the Close button
+  // caption decodes each time the plate changes
+  useEffect(() => {
+    if (!mounted) return;
+    const chars = [...ref.current.querySelectorAll(".gv-caption .dc-char")];
+    if (prefersReducedMotion()) {
+      chars.forEach((c) => c.classList.add("is-resolved"));
+      return;
+    }
+    return runDecode(chars, { delay: 0.15, stagger: 0.02, scramble: 0.25, step: 0.05 });
+  }, [plate, mounted]);
+
+  if (!mounted) return null;
+  const p = PLATES[plate];
+
+  // Portal to <body>: inside <main> (its own stacking layer) the viewer
+  // could never rise above the fixed nav
   return createPortal(
-    <div ref={ref} className="pv is-open" role="dialog" aria-modal="true" aria-label={plate.title}>
-      <button className="pv-close" onClick={onClose}>Close [esc]</button>
-      <div className="pv-frame" onClick={onClose}>
-        <canvas className="pv-canvas" onClick={(e) => e.stopPropagation()} />
-      </div>
-      <div className="pv-caption" key={index}>
+    <div ref={ref} className="gv" role="dialog" aria-modal="true" aria-label={p.title}>
+      <canvas className="gv-canvas" />
+      <button className="gv-close" onClick={() => api.current.close?.()}>
+        Close [esc]
+      </button>
+      <div className="gv-caption" key={plate}>
         <span>
-          <DecodeText text={`Plate ${String(index + 1).padStart(2, "0")} / ${PLATES.length}`} />
+          <DecodeText text={`Plate ${String(plate + 1).padStart(2, "0")} / ${PLATES.length}`} />
         </span>
-        <span className="pv-title">
-          <DecodeText text={`${plate.title} — ${plate.year}`} />
+        <span className="gv-title">
+          <DecodeText text={`${p.title} — ${p.year}`} />
         </span>
-        <span className="pv-nav">
-          <button onClick={() => onChange((index - 1 + PLATES.length) % PLATES.length)}>← Prev</button>
-          <button onClick={() => onChange((index + 1) % PLATES.length)}>Next →</button>
+        <span className="gv-nav">
+          <button onClick={() => api.current.go?.(-1)}>← Prev</button>
+          <button onClick={() => api.current.go?.(1)}>Next →</button>
         </span>
       </div>
     </div>,

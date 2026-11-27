@@ -2610,3 +2610,126 @@ a.sw-link {
 .pv.is-open {
   background: var(--base-300);
 }
+
+/* ===================== GALLERY: grow viewer (shared element) ===================== */
+
+.gv {
+  position: fixed;
+  inset: 0;
+  z-index: 150; /* above the nav (100), below page transitions (200) */
+  visibility: hidden;
+  pointer-events: none;
+  color: var(--base-100);
+}
+
+.gv.is-open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.gv-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-out;
+}
+
+/* UI fades in once the frame has landed, and out before it flies back */
+.gv-close,
+.gv-caption {
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-settle);
+}
+
+.gv.ui-on .gv-close,
+.gv.ui-on .gv-caption {
+  opacity: 1;
+}
+
+.gv-close {
+  position: absolute;
+  top: 1.5rem;
+  right: 2rem;
+  padding: 0.5rem 0;
+  background: none;
+  border: 0;
+  color: var(--base-100);
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.gv-caption {
+  position: absolute;
+  left: 2rem;
+  right: 2rem;
+  bottom: 1.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-family: "DM Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.gv-title {
+  color: var(--code-orange);
+}
+
+.gv-nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.gv-nav button {
+  background: none;
+  border: 0;
+  color: var(--base-100);
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.gv-close:hover,
+.gv-nav button:hover {
+  color: var(--code-orange);
+}
+
+.gv-caption .dc-glyph {
+  inset: 0;
+  font-size: 1em;
+  background: none;
+  color: var(--code-orange);
+}
+
+.gv-caption .dc-char {
+  transform: none;
+}
+
+@media (max-width: 700px) {
+  .gv-close {
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .gv-caption {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+}
+
+/* while a frame is open, the board's own headline + bar step back */
+.pg-intro,
+.pg-bar {
+  transition: opacity 0.4s var(--ease-settle);
+}
+
+.pg.is-viewing .pg-intro,
+.pg.is-viewing .pg-bar {
+  opacity: 0;
+}
