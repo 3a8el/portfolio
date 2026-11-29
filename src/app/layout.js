@@ -4,10 +4,14 @@ import NavMenu from "@/components/NavMenu";
 import Footer from "@/components/Footer";
 import SmoothScrollProvider from "@/providers/SmoothScrollProvider";
 import TransitionProvider from "@/providers/TransitionProvider";
+import { NAME } from "@/lib/site";
 
 export const metadata = {
-  title: "My Portfolio",
-  description: "My Portfolio",
+  title: {
+    default: `${NAME} — I design with code`,
+    template: `%s — ${NAME}`,
+  },
+  description: `Portfolio of ${NAME}, who designs with code. Selected work, services and contact.`,
 };
 
 export default function RootLayout({ children }) {

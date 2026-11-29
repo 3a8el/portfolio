@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { DecodeText, runDecode, prefersReducedMotion } from "@/lib/decode";
+import { EMAIL, SOCIALS } from "@/lib/site";
 
 /*
  * Contact — "write the brief".
@@ -15,15 +16,6 @@ import { DecodeText, runDecode, prefersReducedMotion } from "@/lib/decode";
  * Without it, "Send brief" opens the visitor's email app with the brief
  * pre-filled (so the page still works before Formspree is set up).
  */
-
-// ✏️ Placeholder contact details (same as the menu)
-const EMAIL = "hello@example.com";
-const SOCIALS = [
-  { label: "Instagram", href: "#" },
-  { label: "LinkedIn", href: "#" },
-  { label: "Behance", href: "#" },
-  { label: "GitHub", href: "#" },
-];
 
 const NEEDS = ["Website", "Product", "Motion", "Branding"];
 const BUDGETS = ["< $5k", "$5–15k", "$15k+", "Not sure"];

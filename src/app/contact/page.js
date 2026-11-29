@@ -2,7 +2,7 @@ import ContactBrief from "@/components/ContactBrief";
 import PixelExit from "@/components/PixelExit";
 
 export const metadata = {
-  title: "Contact | My Portfolio",
+  title: "Contact",
 };
 
 export default function ContactPage() {

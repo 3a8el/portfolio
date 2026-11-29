@@ -4,7 +4,7 @@ import PixelExit from "@/components/PixelExit";
 
 // The previous cinematic About page now lives at /old-about.
 export const metadata = {
-  title: "About | My Portfolio",
+  title: "About",
 };
 
 export default function AboutPage() {

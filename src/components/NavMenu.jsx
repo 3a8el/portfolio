@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { gsap, SplitText } from "@/lib/gsap";
 import { GLYPHS } from "@/lib/decode";
+import { NAME, EMAIL, SOCIALS } from "@/lib/site";
 
 /*
  * Full-screen menu.
@@ -26,15 +27,6 @@ const MENU_ITEMS = [
   { index: "03", label: "Gallery", href: "/gallery" },
   { index: "04", label: "About", href: "/about" },
   { index: "05", label: "Contact", href: "/contact" },
-];
-
-// ✏️ Placeholder contact details
-const EMAIL = "hello@example.com";
-const SOCIALS = [
-  { label: "Instagram", href: "#" },
-  { label: "LinkedIn", href: "#" },
-  { label: "Behance", href: "#" },
-  { label: "GitHub", href: "#" },
 ];
 
 // Mosaic palette — weighted heavily to the dark end so cream words stay readable
@@ -329,7 +321,7 @@ export default function NavMenu() {
     <>
       <nav>
         <div className="nav-logo">
-          <Link href="/">Portfolio</Link>
+          <Link href="/">{NAME}</Link>
         </div>
         <button className="nav-toggler" ref={navTogglerRef}>
           Menu
