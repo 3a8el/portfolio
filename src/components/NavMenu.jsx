@@ -85,7 +85,8 @@ export default function NavMenu() {
 
       // what must sit on orange: the words, the contact column and, on
       // phones (where the panel is full width), the header with the name
-      const zoneEls = [...menuItems, menu.querySelector(".menu-aside")];
+      // (the contact column's own lines: its box stretches to the right edge)
+      const zoneEls = [...menuItems, ...menu.querySelectorAll(".menu-aside p, .menu-aside a")];
       if (small) zoneEls.push(document.querySelector("body > nav:not(.menu)"));
       const zones = zoneEls.filter(Boolean).map((el) => el.getBoundingClientRect());
       const pad = SIZE * 0.2; // vertical breathing room only
@@ -111,9 +112,26 @@ export default function NavMenu() {
         for (let r = 1; r < ROWS; r += 2) edge[r] -= 1;
       }
 
+      // the cells to fill: each row from its edge to the right side ...
+      const filled = new Set();
+      for (let r = 0; r < ROWS; r++) for (let c = edge[r]; c < COLS; c++) filled.add(`${r},${c}`);
+      // ... plus one block in the top-left corner, under the name ...
+      filled.add("0,0");
+      // ... minus one on the right edge: the lowest row that is mostly on
+      // screen, as long as no text sits on it
+      const lastRow = Math.max(1, Math.floor((H - SIZE * 0.5) / SIZE));
+      const hx0 = (COLS - 1) * SIZE, hy0 = lastRow * SIZE;
+      const clear = !zones.some(
+        // 32px clearance: text right up against the gap looks cramped (and the
+        // web font can be wider than the fallback measured here)
+        (z) => z.right + 32 > hx0 && z.left < hx0 + SIZE && z.bottom > hy0 && z.top < hy0 + SIZE,
+      );
+      if (clear) filled.delete(`${lastRow},${COLS - 1}`);
+
       const blocks = [];
       for (let r = 0; r < ROWS; r++) {
-        for (let c = edge[r]; c < COLS; c++) {
+        for (let c = 0; c < COLS; c++) {
+          if (!filled.has(`${r},${c}`)) continue;
           const el = document.createElement("div");
           el.className = "menu-block";
           const x = Math.round(c * SIZE), y = Math.round(r * SIZE);

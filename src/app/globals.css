@@ -3337,3 +3337,8 @@ p.cb-line {
     color: var(--base-300);
   }
 }
+
+/* the top-left block sits under the name: ink on orange, every screen size */
+html.menu-open .nav-logo a {
+  color: var(--base-300);
+}
