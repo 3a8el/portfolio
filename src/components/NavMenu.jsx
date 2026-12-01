@@ -5,6 +5,7 @@ import Link from "next/link";
 import { gsap, SplitText } from "@/lib/gsap";
 import { GLYPHS } from "@/lib/decode";
 import { NAME, EMAIL, SOCIALS } from "@/lib/site";
+import { getLenis } from "@/providers/SmoothScrollProvider";
 
 /*
  * Full-screen menu.
@@ -258,11 +259,38 @@ export default function NavMenu() {
       menu.addEventListener("mousemove", onMove);
       cleanups.push(() => menu.removeEventListener("mousemove", onMove));
 
+      // ---------- scroll lock ----------
+      // The page stays put while the menu is open. Wheel: pause Lenis.
+      // Touch and keys: block them directly. (Hiding the scrollbar with
+      // overflow:hidden would shift the page and the header sideways.)
+      const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
+      const blockTouch = (e) => e.preventDefault();
+      const blockKeys = (e) => {
+        const typing = e.target.closest?.("input, textarea, select, [contenteditable]");
+        if (!typing && SCROLL_KEYS.has(e.key)) e.preventDefault();
+      };
+      let locked = false;
+      const lockScroll = (on) => {
+        if (on === locked) return;
+        locked = on;
+        if (on) {
+          getLenis()?.stop();
+          menu.addEventListener("touchmove", blockTouch, { passive: false });
+          window.addEventListener("keydown", blockKeys);
+        } else {
+          getLenis()?.start();
+          menu.removeEventListener("touchmove", blockTouch);
+          window.removeEventListener("keydown", blockKeys);
+        }
+      };
+      cleanups.push(() => lockScroll(false));
+
       // ---------- open / close ----------
       const toggle = () => {
         const nextOpen = !menu.classList.contains("is-menu-open");
         menu.classList.toggle("is-menu-open", nextOpen);
         menu.classList.remove("is-typed");
+        lockScroll(nextOpen);
         if (nextOpen) {
           if (tl.progress() === 0) tl.invalidate(); // re-measure word widths
           tl.play();
@@ -278,6 +306,8 @@ export default function NavMenu() {
         menu.classList.remove("is-menu-open", "is-typed");
         flickerTextTo(navTogglerRef.current, "Menu");
         killHover();
+        // unlock before the link acts, so "Work" (/#work) can scroll there
+        lockScroll(false);
 
         // A link to ANOTHER page: the page transition covers the screen in
         // ~0.75s, so close instantly behind it (the slow 2.5s rewind would
