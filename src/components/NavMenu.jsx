@@ -12,13 +12,13 @@ import { getLenis } from "@/providers/SmoothScrollProvider";
  * Kept from the original: the word "unfold" — first letter rises, the rest
  * slides out of a growing box with a soft power4 ease, item by item.
  * New, in the site's language:
- *  - background: a blurred mosaic in the site palette (mostly ink/greys,
- *    a few orange + cream accents). Cells arrive SHARP in steps from the
- *    MENU button (snap), then soften into their blur (settle)
+ *  - background: large orange blocks step out from the MENU button and
+ *    build a staircase panel on the right, under the words; the rest of
+ *    the page stays visible, dimmed. Each block flashes a signature glyph
+ *    as it lands
  *  - an orange caret rides at the end of each word as it "types" out
  *  - letters flash through the signature glyphs as they land
- *  - hover: caret blinks, number turns orange, others dim, and the mosaic
- *    cells behind the word come into focus (blur drops in hard steps)
+ *  - hover: caret blinks, others dim
  *  - a contact column: email, socials, availability, local time in Cairo
  */
 
@@ -30,14 +30,9 @@ const MENU_ITEMS = [
   { index: "05", label: "Contact", href: "/contact" },
 ];
 
-// Mosaic palette — weighted heavily to the dark end so cream words stay readable
-const DARKS = ["#0f0f0f", "#131313", "#181818", "#1e1e1e", "#252525", "#2d2d2d", "#363636"];
-const MIDS = ["#4a4a4a", "#5c5c5c", "#6e6e6e"];
-const ORANGE = "#ff6426";
-const CREAM = "#f0f0e6";
-const BLURS = [3, 18, 40]; // almost sharp / soft / very soft
+const BLOCK_STEP = 0.055; // seconds between one diagonal of blocks and the next
 
-// small seeded random, so the mosaic is the same on every open
+// small seeded random, so the block shape is the same on every open
 const seeded = (seed) => () => {
   seed |= 0;
   seed = (seed + 0x6d2b79f5) | 0;
@@ -49,7 +44,7 @@ const seeded = (seed) => () => {
 export default function NavMenu() {
   const menuRef = useRef(null);
   const menuBgRef = useRef(null);
-  const mosaicRef = useRef(null);
+  const blocksRef = useRef(null);
   const itemRefs = useRef([]);
   const navTogglerRef = useRef(null);
   const [time, setTime] = useState("");
@@ -69,49 +64,70 @@ export default function NavMenu() {
 
   useEffect(() => {
     const menu = menuRef.current;
-    const mosaic = mosaicRef.current;
+    const blockLayer = blocksRef.current;
     const cleanups = [];
 
     const ctx = gsap.context(() => {
       const menuItems = itemRefs.current.filter(Boolean);
 
-      // ---------- mosaic cells ----------
-      const small = window.matchMedia("(max-width: 700px)").matches;
-      const COLS = small ? 6 : 12;
-      const ROWS = small ? 10 : 7;
-      const rand = seeded(7);
-      const cells = [];
+      // ---------- blocks ----------
+      // A coarse grid of square blocks. Blocks behind the words and the
+      // contact column are always filled; each row then runs solid to the
+      // right edge, and its left edge steps out by 0–2 extra blocks, which
+      // gives the staircase. Everything else stays empty (dimmed page).
+      const small = window.matchMedia("(max-width: 1000px)").matches;
+      const W = menu.clientWidth;
+      const H = menu.clientHeight;
+      const COLS = small ? 4 : 7;
+      const SIZE = W / COLS;
+      const ROWS = Math.ceil(H / SIZE);
+      const rand = seeded(11);
+
+      // what must sit on orange: the words, the contact column and, on
+      // phones (where the panel is full width), the header with the name
+      const zoneEls = [...menuItems, menu.querySelector(".menu-aside")];
+      if (small) zoneEls.push(document.querySelector("body > nav:not(.menu)"));
+      const zones = zoneEls.filter(Boolean).map((el) => el.getBoundingClientRect());
+      const pad = SIZE * 0.2; // vertical breathing room only
+      const firstCol = Array.from({ length: ROWS }, (_, r) => {
+        const y0 = r * SIZE, y1 = (r + 1) * SIZE;
+        let col = COLS; // no content in this row
+        zones.forEach((z) => {
+          if (z.bottom + pad > y0 && z.top - pad < y1) col = Math.min(col, Math.floor(z.left / SIZE));
+        });
+        return col;
+      });
+      firstCol[0] = Math.min(firstCol[0], COLS - 1); // the MENU/Close corner is always covered
+      // the staircase: rows with content step out 0–2 blocks past it; empty
+      // rows keep only 1–2 blocks at the right edge, leaving the page visible
+      const edge = firstCol.map((col) => {
+        if (col >= COLS) return COLS - 1 - (rand() < 0.5 ? 0 : 1);
+        const roll = rand();
+        const out = roll < 0.5 ? 0 : roll < 0.85 ? 1 : 2;
+        return Math.max(0, col - out);
+      });
+      // a straight edge reads as a plain panel: make sure it has steps
+      if (new Set(edge).size === 1 && edge[0] > 0) {
+        for (let r = 1; r < ROWS; r += 2) edge[r] -= 1;
+      }
+
+      const blocks = [];
       for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          const fx = (c + 0.5) / COLS; // 0 = left (words), 1 = right
-          // accents live mostly on the right — and never in the top row, where the
-          // logo/Close invert their colour (orange behind them turned them teal)
-          const bright = r === 0 ? 0 : fx > 0.5 ? 1.7 : 0.25;
-          const roll = rand();
-          let color;
-          if (roll < 0.05 * bright) color = ORANGE;
-          else if (roll < 0.08 * bright) color = CREAM;
-          else if (roll < 0.08 * bright + 0.12) color = MIDS[(rand() * MIDS.length) | 0];
-          else color = DARKS[(rand() * DARKS.length) | 0];
-
-          const b = rand();
-          const blur = b < 0.1 ? BLURS[0] : b < 0.62 ? BLURS[1] : BLURS[2];
-
+        for (let c = edge[r]; c < COLS; c++) {
           const el = document.createElement("div");
-          el.className = "menu-cell";
-          el.style.left = `${(c / COLS) * 100}%`;
-          el.style.top = `${(r / ROWS) * 100}%`;
-          el.style.width = `${100 / COLS}%`;
-          el.style.height = `${100 / ROWS}%`;
-          el.style.background = color;
-          mosaic.appendChild(el);
-
-          // distance from the MENU button (top-right corner) sets arrival order
-          const d = Math.hypot((COLS - 1 - c) / COLS, r / ROWS) / Math.SQRT2;
-          cells.push({ el, c, r, blur, delay: d * 0.45 + rand() * 0.06 });
+          el.className = "menu-block";
+          const x = Math.round(c * SIZE), y = Math.round(r * SIZE);
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          el.style.width = `${Math.round((c + 1) * SIZE) - x}px`;
+          el.style.height = `${Math.round((r + 1) * SIZE) - y}px`;
+          blockLayer.appendChild(el);
+          // diagonals from the top-right corner (the MENU button) set the order
+          const step = COLS - 1 - c + r;
+          blocks.push({ el, delay: 0.02 + step * BLOCK_STEP + rand() * 0.04 });
         }
       }
-      cleanups.push(() => cells.forEach(({ el }) => el.remove()));
+      cleanups.push(() => blocks.forEach(({ el }) => el.remove()));
 
       // ---------- words ----------
       const items = menuItems.map((item) => {
@@ -158,6 +174,8 @@ export default function NavMenu() {
         paused: true,
         defaults: { ease: "power3.out" },
         onComplete: () => menu.classList.add("is-typed"),
+        // the header goes back to blending with the page once the panel is gone
+        onReverseComplete: () => document.documentElement.classList.remove("menu-open"),
       });
 
       // glyph flash: a letter shows a signature glyph for two quick steps as
@@ -171,11 +189,17 @@ export default function NavMenu() {
         setTimeout(() => char.classList.remove("glyph-flash"), 130);
       };
 
-      // backdrop + mosaic: cells snap in sharp, then soften into their blur
-      tl.fromTo(menuBgRef.current, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "steps(5)" }, 0);
-      cells.forEach(({ el, blur, delay }) => {
-        tl.fromTo(el, { autoAlpha: 0, filter: "blur(0px)" }, { autoAlpha: 1, duration: 0.01, ease: "none" }, delay);
-        tl.to(el, { filter: `blur(${blur}px)`, duration: 0.9, ease: "power2.out" }, delay + 0.15);
+      // dim the page, then the blocks land in steps from the MENU button,
+      // each flashing a signature glyph for a moment
+      tl.fromTo(menuBgRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "steps(3)" }, 0);
+      const blockGlyph = (el) => {
+        if (tl.reversed()) return;
+        el.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+        setTimeout(() => (el.textContent = ""), 110);
+      };
+      blocks.forEach(({ el, delay }) => {
+        tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, ease: "none" }, delay);
+        tl.call(blockGlyph, [el], delay);
       });
 
       // the original unfold, untouched in timing
@@ -204,60 +228,6 @@ export default function NavMenu() {
         { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.06 },
         0.9,
       );
-
-      // ---------- hover focus + parallax ----------
-      // the cells behind the hovered word come into focus: their blur drops
-      // in hard steps (snap) to sharp, and steps back out on leave
-      let hoverTweens = [];
-      const killHover = () => {
-        hoverTweens.forEach((t) => t.kill()); // only ours — never the open/close timeline's
-        hoverTweens = [];
-      };
-      const focusFor = (item, on) => {
-        const ir = item.getBoundingClientRect();
-        const W = window.innerWidth, H = window.innerHeight;
-        cells.forEach(({ el, c, r, blur }) => {
-          const x0 = (c / COLS) * W, x1 = ((c + 1) / COLS) * W;
-          const y0 = (r / ROWS) * H, y1 = ((r + 1) / ROWS) * H;
-          const ox = Math.max(0, Math.min(x1, ir.right + 60) - Math.max(x0, ir.left - 60));
-          const oy = Math.max(0, Math.min(y1, ir.bottom + 20) - Math.max(y0, ir.top - 20));
-          if (!ox || !oy) return;
-          hoverTweens.push(
-            gsap.to(el, {
-              filter: `blur(${on ? 0 : blur}px)`,
-              duration: on ? 0.3 : 0.36,
-              ease: "steps(3)",
-            }),
-          );
-        });
-      };
-      menuItems.forEach((item) => {
-        const enter = () => {
-          if (!menu.classList.contains("is-menu-open")) return;
-          killHover();
-          focusFor(item, true);
-        };
-        const leave = () => {
-          if (!menu.classList.contains("is-menu-open")) return;
-          killHover();
-          focusFor(item, false);
-        };
-        item.addEventListener("mouseenter", enter);
-        item.addEventListener("mouseleave", leave);
-        cleanups.push(() => {
-          item.removeEventListener("mouseenter", enter);
-          item.removeEventListener("mouseleave", leave);
-        });
-      });
-
-      const onMove = (e) => {
-        if (!menu.classList.contains("is-menu-open")) return;
-        const x = (e.clientX / window.innerWidth - 0.5) * -24;
-        const y = (e.clientY / window.innerHeight - 0.5) * -24;
-        gsap.to(mosaic, { x, y, duration: 1.2, ease: "power3.out", overwrite: true });
-      };
-      menu.addEventListener("mousemove", onMove);
-      cleanups.push(() => menu.removeEventListener("mousemove", onMove));
 
       // ---------- scroll lock ----------
       // The page stays put while the menu is open. Wheel: pause Lenis.
@@ -292,10 +262,10 @@ export default function NavMenu() {
         menu.classList.remove("is-typed");
         lockScroll(nextOpen);
         if (nextOpen) {
+          document.documentElement.classList.add("menu-open");
           if (tl.progress() === 0) tl.invalidate(); // re-measure word widths
           tl.play();
         } else {
-          killHover();
           tl.reverse();
         }
         flickerTextTo(navTogglerRef.current, nextOpen ? "Close" : "Menu");
@@ -305,7 +275,6 @@ export default function NavMenu() {
         if (!menu.classList.contains("is-menu-open")) return;
         menu.classList.remove("is-menu-open", "is-typed");
         flickerTextTo(navTogglerRef.current, "Menu");
-        killHover();
         // unlock before the link acts, so "Work" (/#work) can scroll there
         lockScroll(false);
 
@@ -321,6 +290,7 @@ export default function NavMenu() {
           setTimeout(() => {
             tl.pause();
             tl.progress(0);
+            document.documentElement.classList.remove("menu-open");
             menu.classList.remove("is-closing-behind");
           }, 800);
         } else {
@@ -360,7 +330,7 @@ export default function NavMenu() {
 
       <nav className="menu" ref={menuRef}>
         <div className="menu-bg" ref={menuBgRef}></div>
-        <div className="menu-mosaic" ref={mosaicRef} aria-hidden="true"></div>
+        <div className="menu-blocks" ref={blocksRef} aria-hidden="true"></div>
 
         {MENU_ITEMS.map((item, i) => {
           const content = (
