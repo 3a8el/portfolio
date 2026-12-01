@@ -11,14 +11,13 @@ import { NAME, EMAIL, SOCIALS } from "@/lib/site";
  * Kept from the original: the word "unfold" — first letter rises, the rest
  * slides out of a growing box with a soft power4 ease, item by item.
  * New, in the site's language:
- *  - background: a grid of square tiles in the site palette (greys, a few
- *    orange + cream accents), each with its own transparency so the page
- *    shows through. Tiles behind the words and the contact column are solid
- *    ink so the text stays readable. Tiles arrive in steps from the MENU
- *    button
+ *  - background: a blurred mosaic in the site palette (mostly ink/greys,
+ *    a few orange + cream accents). Cells arrive SHARP in steps from the
+ *    MENU button (snap), then soften into their blur (settle)
  *  - an orange caret rides at the end of each word as it "types" out
  *  - letters flash through the signature glyphs as they land
- *  - hover: caret blinks, number turns orange, others dim
+ *  - hover: caret blinks, number turns orange, others dim, and the mosaic
+ *    cells behind the word come into focus (blur drops in hard steps)
  *  - a contact column: email, socials, availability, local time in Cairo
  */
 
@@ -31,12 +30,11 @@ const MENU_ITEMS = [
 ];
 
 // Mosaic palette — weighted heavily to the dark end so cream words stay readable
-const DARKS = ["#1a1a1a", "#1e1e1e", "#252525", "#2d2d2d", "#363636"];
+const DARKS = ["#0f0f0f", "#131313", "#181818", "#1e1e1e", "#252525", "#2d2d2d", "#363636"];
 const MIDS = ["#4a4a4a", "#5c5c5c", "#6e6e6e"];
 const ORANGE = "#ff6426";
 const CREAM = "#f0f0e6";
-const ALPHAS = [0.15, 0.35, 0.55, 0.75, 0.9]; // per-tile opacity: the page shows through
-const FILL = 0.75; // share of grid slots that hold a tile; the rest show the page
+const BLURS = [3, 18, 40]; // almost sharp / soft / very soft
 
 // small seeded random, so the mosaic is the same on every open
 const seeded = (seed) => () => {
@@ -49,6 +47,7 @@ const seeded = (seed) => () => {
 
 export default function NavMenu() {
   const menuRef = useRef(null);
+  const menuBgRef = useRef(null);
   const mosaicRef = useRef(null);
   const itemRefs = useRef([]);
   const navTogglerRef = useRef(null);
@@ -77,74 +76,38 @@ export default function NavMenu() {
 
       // ---------- mosaic cells ----------
       const small = window.matchMedia("(max-width: 700px)").matches;
-      // square tiles: the column count is fixed, the tile size follows the
-      // width and the rows fill the height. The mosaic overhangs the screen
-      // by 4% on every side (room for the parallax), so it is 108% x 108%.
-      const COLS = small ? 5 : 10;
-      const MW = window.innerWidth * 1.08;
-      const MH = window.innerHeight * 1.08;
-      const SIZE = MW / COLS;
-      const ROWS = Math.ceil(MH / SIZE);
-      const OX = -window.innerWidth * 0.04; // mosaic origin on screen
-      const OY = -window.innerHeight * 0.04;
-
-      // areas whose tiles stay solid ink: behind the words and the contact
-      // column (measured now, with some margin for the final web font)
-      const pad = (r, m) => ({ x0: r.left - m, x1: r.right + m, y0: r.top - m / 2, y1: r.bottom + m / 2 });
-      const union = (rs) => rs.reduce((a, r) => ({
-        left: Math.min(a.left, r.left), right: Math.max(a.right, r.right),
-        top: Math.min(a.top, r.top), bottom: Math.max(a.bottom, r.bottom),
-      }));
-      const solidZones = [
-        pad(union(menuItems.map((it) => it.getBoundingClientRect())), 80),
-        pad(menu.querySelector(".menu-aside").getBoundingClientRect(), 40),
-      ];
-      const overlaps = (b) => solidZones.some((z) => b.x0 < z.x1 && b.x1 > z.x0 && b.y0 < z.y1 && b.y1 > z.y0);
-
+      const COLS = small ? 6 : 12;
+      const ROWS = small ? 10 : 7;
       const rand = seeded(7);
       const cells = [];
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
-          const box = { x0: OX + c * SIZE, x1: OX + (c + 1) * SIZE, y0: OY + r * SIZE, y1: OY + (r + 1) * SIZE };
-          const solid = overlaps(box);
-          // light tiles (greys, orange, cream) only outside the solid zones and
-          // below the top row (the logo/Close invert their colour over them)
-          const open = !solid && r > 0;
+          const fx = (c + 0.5) / COLS; // 0 = left (words), 1 = right
+          // accents live mostly on the right — and never in the top row, where the
+          // logo/Close invert their colour (orange behind them turned them teal)
+          const bright = r === 0 ? 0 : fx > 0.5 ? 1.7 : 0.25;
           const roll = rand();
-          const keep = solid || rand() < FILL;
           let color;
-          if (open && roll < 0.12) color = ORANGE;
-          else if (open && roll < 0.17) color = CREAM;
-          else if (open && roll < 0.4) color = MIDS[(rand() * MIDS.length) | 0];
-          else color = solid ? "#0f0f0f" : DARKS[(rand() * DARKS.length) | 0];
-          const alpha = solid ? 1 : ALPHAS[(rand() * ALPHAS.length) | 0];
+          if (roll < 0.05 * bright) color = ORANGE;
+          else if (roll < 0.08 * bright) color = CREAM;
+          else if (roll < 0.08 * bright + 0.12) color = MIDS[(rand() * MIDS.length) | 0];
+          else color = DARKS[(rand() * DARKS.length) | 0];
 
-          if (!keep) continue; // an empty slot: the page shows through
+          const b = rand();
+          const blur = b < 0.1 ? BLURS[0] : b < 0.62 ? BLURS[1] : BLURS[2];
 
           const el = document.createElement("div");
           el.className = "menu-cell";
-          // whole-pixel edges: neighbours meet exactly, with no overlap (an
-          // overlap of two see-through tiles shows as a darker line)
-          const x = Math.round(c * SIZE), y = Math.round(r * SIZE);
-          el.style.left = `${x}px`;
-          el.style.top = `${y}px`;
-          el.style.width = `${Math.round((c + 1) * SIZE) - x}px`;
-          el.style.height = `${Math.round((r + 1) * SIZE) - y}px`;
+          el.style.left = `${(c / COLS) * 100}%`;
+          el.style.top = `${(r / ROWS) * 100}%`;
+          el.style.width = `${100 / COLS}%`;
+          el.style.height = `${100 / ROWS}%`;
           el.style.background = color;
           mosaic.appendChild(el);
 
           // distance from the MENU button (top-right corner) sets arrival order
           const d = Math.hypot((COLS - 1 - c) / COLS, r / ROWS) / Math.SQRT2;
-          cells.push({ el, alpha, open, color, delay: d * 0.45 + rand() * 0.06 });
-        }
-      }
-      // always at least one orange tile: on some screen sizes the dice gave none
-      if (!cells.some((t) => t.color === ORANGE)) {
-        const pool = cells.filter((t) => t.open && t.color !== CREAM);
-        const pick = pool[(rand() * pool.length) | 0];
-        if (pick) {
-          pick.color = ORANGE;
-          pick.el.style.background = ORANGE;
+          cells.push({ el, c, r, blur, delay: d * 0.45 + rand() * 0.06 });
         }
       }
       cleanups.push(() => cells.forEach(({ el }) => el.remove()));
@@ -207,9 +170,11 @@ export default function NavMenu() {
         setTimeout(() => char.classList.remove("glyph-flash"), 130);
       };
 
-      // mosaic: each tile snaps in at its own opacity
-      cells.forEach(({ el, alpha, delay }) => {
-        tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: alpha, duration: 0.01, ease: "none" }, delay);
+      // backdrop + mosaic: cells snap in sharp, then soften into their blur
+      tl.fromTo(menuBgRef.current, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "steps(5)" }, 0);
+      cells.forEach(({ el, blur, delay }) => {
+        tl.fromTo(el, { autoAlpha: 0, filter: "blur(0px)" }, { autoAlpha: 1, duration: 0.01, ease: "none" }, delay);
+        tl.to(el, { filter: `blur(${blur}px)`, duration: 0.9, ease: "power2.out" }, delay + 0.15);
       });
 
       // the original unfold, untouched in timing
@@ -239,7 +204,51 @@ export default function NavMenu() {
         0.9,
       );
 
-      // ---------- parallax ----------
+      // ---------- hover focus + parallax ----------
+      // the cells behind the hovered word come into focus: their blur drops
+      // in hard steps (snap) to sharp, and steps back out on leave
+      let hoverTweens = [];
+      const killHover = () => {
+        hoverTweens.forEach((t) => t.kill()); // only ours — never the open/close timeline's
+        hoverTweens = [];
+      };
+      const focusFor = (item, on) => {
+        const ir = item.getBoundingClientRect();
+        const W = window.innerWidth, H = window.innerHeight;
+        cells.forEach(({ el, c, r, blur }) => {
+          const x0 = (c / COLS) * W, x1 = ((c + 1) / COLS) * W;
+          const y0 = (r / ROWS) * H, y1 = ((r + 1) / ROWS) * H;
+          const ox = Math.max(0, Math.min(x1, ir.right + 60) - Math.max(x0, ir.left - 60));
+          const oy = Math.max(0, Math.min(y1, ir.bottom + 20) - Math.max(y0, ir.top - 20));
+          if (!ox || !oy) return;
+          hoverTweens.push(
+            gsap.to(el, {
+              filter: `blur(${on ? 0 : blur}px)`,
+              duration: on ? 0.3 : 0.36,
+              ease: "steps(3)",
+            }),
+          );
+        });
+      };
+      menuItems.forEach((item) => {
+        const enter = () => {
+          if (!menu.classList.contains("is-menu-open")) return;
+          killHover();
+          focusFor(item, true);
+        };
+        const leave = () => {
+          if (!menu.classList.contains("is-menu-open")) return;
+          killHover();
+          focusFor(item, false);
+        };
+        item.addEventListener("mouseenter", enter);
+        item.addEventListener("mouseleave", leave);
+        cleanups.push(() => {
+          item.removeEventListener("mouseenter", enter);
+          item.removeEventListener("mouseleave", leave);
+        });
+      });
+
       const onMove = (e) => {
         if (!menu.classList.contains("is-menu-open")) return;
         const x = (e.clientX / window.innerWidth - 0.5) * -24;
@@ -258,6 +267,7 @@ export default function NavMenu() {
           if (tl.progress() === 0) tl.invalidate(); // re-measure word widths
           tl.play();
         } else {
+          killHover();
           tl.reverse();
         }
         flickerTextTo(navTogglerRef.current, nextOpen ? "Close" : "Menu");
@@ -267,6 +277,7 @@ export default function NavMenu() {
         if (!menu.classList.contains("is-menu-open")) return;
         menu.classList.remove("is-menu-open", "is-typed");
         flickerTextTo(navTogglerRef.current, "Menu");
+        killHover();
 
         // A link to ANOTHER page: the page transition covers the screen in
         // ~0.75s, so close instantly behind it (the slow 2.5s rewind would
@@ -318,6 +329,7 @@ export default function NavMenu() {
       </nav>
 
       <nav className="menu" ref={menuRef}>
+        <div className="menu-bg" ref={menuBgRef}></div>
         <div className="menu-mosaic" ref={mosaicRef} aria-hidden="true"></div>
 
         {MENU_ITEMS.map((item, i) => {
