@@ -2741,11 +2741,7 @@ a.sw-link {
   padding: 7rem 2rem;
 }
 
-/* solid ink base under the mosaic (blurred cell edges never show the page) */
-.menu-bg {
-  background: var(--base-300);
-}
-
+/* no backdrop: the tiles themselves (each partly transparent) cover the page */
 .menu-mosaic {
   position: absolute;
   inset: -4%;
@@ -2755,7 +2751,7 @@ a.sw-link {
 
 .menu-cell {
   position: absolute;
-  will-change: filter, opacity;
+  will-change: opacity;
   visibility: hidden;
 }
 
