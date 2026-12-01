@@ -2755,7 +2755,6 @@ a.sw-link {
 
 .menu-cell {
   position: absolute;
-  transform: scale(1.25); /* overlap neighbours so blur reads as one field */
   will-change: filter, opacity;
   visibility: hidden;
 }

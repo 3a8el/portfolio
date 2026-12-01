@@ -11,9 +11,10 @@ import { NAME, EMAIL, SOCIALS } from "@/lib/site";
  * Kept from the original: the word "unfold" — first letter rises, the rest
  * slides out of a growing box with a soft power4 ease, item by item.
  * New, in the site's language:
- *  - background: a blurred mosaic in the site palette (mostly ink/greys,
- *    a few orange + cream accents). Cells arrive SHARP in steps from the
- *    MENU button (snap), then soften into their blur (settle)
+ *  - background: a grid of separate square tiles in the site palette (greys,
+ *    a few orange + cream accents) with empty slots between them. Tiles
+ *    arrive SHARP in steps from the MENU button (snap), then soften slightly
+ *    (settle)
  *  - an orange caret rides at the end of each word as it "types" out
  *  - letters flash through the signature glyphs as they land
  *  - hover: caret blinks, number turns orange, others dim, and the mosaic
@@ -30,11 +31,13 @@ const MENU_ITEMS = [
 ];
 
 // Mosaic palette — weighted heavily to the dark end so cream words stay readable
-const DARKS = ["#0f0f0f", "#131313", "#181818", "#1e1e1e", "#252525", "#2d2d2d", "#363636"];
+const DARKS = ["#1a1a1a", "#1e1e1e", "#252525", "#2d2d2d", "#363636"];
 const MIDS = ["#4a4a4a", "#5c5c5c", "#6e6e6e"];
 const ORANGE = "#ff6426";
 const CREAM = "#f0f0e6";
-const BLURS = [3, 18, 40]; // almost sharp / soft / very soft
+const BLURS = [0, 1.5, 3]; // sharp / soft edge / softer edge — small enough
+// that a tile never bleeds across the gap into its neighbour
+const FILL = 0.55; // share of grid slots that hold a tile; the rest stay empty ink
 
 // small seeded random, so the mosaic is the same on every open
 const seeded = (seed) => () => {
@@ -76,38 +79,66 @@ export default function NavMenu() {
 
       // ---------- mosaic cells ----------
       const small = window.matchMedia("(max-width: 700px)").matches;
-      const COLS = small ? 6 : 12;
-      const ROWS = small ? 10 : 7;
+      // square tiles: the column count is fixed, the tile size follows the
+      // width and the rows fill the height. The mosaic overhangs the screen
+      // by 4% on every side (room for the parallax), so it is 108% x 108%.
+      const COLS = small ? 5 : 10;
+      const MW = window.innerWidth * 1.08;
+      const MH = window.innerHeight * 1.08;
+      const SIZE = MW / COLS;
+      const ROWS = Math.ceil(MH / SIZE);
+      const GAP = small ? 6 : 10; // px between neighbouring tiles
+      const OX = -window.innerWidth * 0.04; // mosaic origin on screen
+      const OY = -window.innerHeight * 0.04;
       const rand = seeded(7);
       const cells = [];
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           const fx = (c + 0.5) / COLS; // 0 = left (words), 1 = right
-          // accents live mostly on the right — and never in the top row, where the
-          // logo/Close invert their colour (orange behind them turned them teal)
-          const bright = r === 0 ? 0 : fx > 0.5 ? 1.7 : 0.25;
+          // light tiles (greys, orange, cream) only on the right, below the top
+          // row: the words sit on the left, and the logo/Close in the top row
+          // invert their colour (light tiles behind them washed them out).
+          // Not along the bottom either, where the contact column sits.
+          const cy = OY + (r + 0.5) * SIZE; // tile centre on screen
+          const open = r > 0 && fx > 0.5 && cy < window.innerHeight * 0.68;
+          const bright = open ? 1.7 : 0;
           const roll = rand();
+          const keep = rand() < FILL;
           let color;
-          if (roll < 0.05 * bright) color = ORANGE;
-          else if (roll < 0.08 * bright) color = CREAM;
-          else if (roll < 0.08 * bright + 0.12) color = MIDS[(rand() * MIDS.length) | 0];
+          if (roll < 0.09 * bright) color = ORANGE;
+          else if (roll < 0.12 * bright) color = CREAM;
+          else if (open && roll < 0.12 * bright + 0.2) color = MIDS[(rand() * MIDS.length) | 0];
           else color = DARKS[(rand() * DARKS.length) | 0];
 
           const b = rand();
           const blur = b < 0.1 ? BLURS[0] : b < 0.62 ? BLURS[1] : BLURS[2];
 
+          if (!keep) continue; // an empty slot: the ink background shows through
+
           const el = document.createElement("div");
           el.className = "menu-cell";
-          el.style.left = `${(c / COLS) * 100}%`;
-          el.style.top = `${(r / ROWS) * 100}%`;
-          el.style.width = `${100 / COLS}%`;
-          el.style.height = `${100 / ROWS}%`;
+          // half the gap on each side, so every tile stands apart
+          el.style.left = `${c * SIZE + GAP / 2}px`;
+          el.style.top = `${r * SIZE + GAP / 2}px`;
+          el.style.width = `${SIZE - GAP}px`;
+          el.style.height = `${SIZE - GAP}px`;
           el.style.background = color;
           mosaic.appendChild(el);
 
           // distance from the MENU button (top-right corner) sets arrival order
           const d = Math.hypot((COLS - 1 - c) / COLS, r / ROWS) / Math.SQRT2;
-          cells.push({ el, c, r, blur, delay: d * 0.45 + rand() * 0.06 });
+          // its box on screen (for the hover focus)
+          const box = { x0: OX + c * SIZE, x1: OX + (c + 1) * SIZE, y0: OY + r * SIZE, y1: OY + (r + 1) * SIZE };
+          cells.push({ el, box, blur, open, color, delay: d * 0.45 + rand() * 0.06 });
+        }
+      }
+      // always at least one orange tile: on some screen sizes the dice gave none
+      if (!cells.some((t) => t.color === ORANGE)) {
+        const pool = cells.filter((t) => t.open && t.color !== CREAM);
+        const pick = pool[(rand() * pool.length) | 0];
+        if (pick) {
+          pick.color = ORANGE;
+          pick.el.style.background = ORANGE;
         }
       }
       cleanups.push(() => cells.forEach(({ el }) => el.remove()));
@@ -214,10 +245,8 @@ export default function NavMenu() {
       };
       const focusFor = (item, on) => {
         const ir = item.getBoundingClientRect();
-        const W = window.innerWidth, H = window.innerHeight;
-        cells.forEach(({ el, c, r, blur }) => {
-          const x0 = (c / COLS) * W, x1 = ((c + 1) / COLS) * W;
-          const y0 = (r / ROWS) * H, y1 = ((r + 1) / ROWS) * H;
+        cells.forEach(({ el, box, blur }) => {
+          const { x0, x1, y0, y1 } = box;
           const ox = Math.max(0, Math.min(x1, ir.right + 60) - Math.max(x0, ir.left - 60));
           const oy = Math.max(0, Math.min(y1, ir.bottom + 20) - Math.max(y0, ir.top - 20));
           if (!ox || !oy) return;
