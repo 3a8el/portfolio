@@ -185,7 +185,7 @@ export default function Process() {
                 Get started →
               </div>
               <div className="pr-design-block pr-d-image" style={box(BLOCKS.image)}>
-                <img src="/gallery/img6.jpg" alt="" />
+                <img src="/work/venture.jpg" alt="" />
               </div>
               <div className="pr-design-block pr-d-card pr-d-card--ink" style={box(BLOCKS.card1)} />
               <div className="pr-design-block pr-d-card pr-d-card--orange" style={box(BLOCKS.card2)} />
