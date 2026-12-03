@@ -15,33 +15,33 @@ import SectionHead from "@/components/SectionHead";
 
 // ✏️ Edit your projects here. `href: null` = no case study page yet.
 // Images: public/work/<name>.jpg, 4:5 portrait (phones crop them to 4:3 from
-// the centre). Services and years are still placeholders.
+// the centre).
 const PROJECTS = [
   {
     name: "Mr. Home",
-    services: "Brand identity · Website",
+    services: "UI/UX design · Development",
     year: "2026",
     image: "/work/mr-home.jpg",
     href: null,
   },
   {
     name: "Dinova",
-    services: "Product design · Development",
+    services: "UI/UX design · Development",
     year: "2026",
     image: "/work/dinova.jpg",
     href: null,
   },
   {
     name: "Venture Investments",
-    services: "Website · Motion",
-    year: "2025",
+    services: "UI/UX design · Development",
+    year: "2024",
     image: "/work/venture.jpg",
     href: null,
   },
   {
     name: "Layered",
-    services: "Art direction · Web app",
-    year: "2025",
+    services: "UI/UX design · Development",
+    year: "2026",
     image: "/work/layered.jpg",
     href: null,
   },
